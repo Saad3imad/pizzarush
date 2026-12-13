@@ -1,0 +1,700 @@
+#cooking {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  color: #fff1d0;
+  font:
+    700 clamp(12px, 1vw, 18px) Inter,
+    sans-serif;
+  pointer-events: auto;
+}
+#cooking[hidden] {
+  display: none;
+}
+#cooking button {
+  background: #fff1d0;
+  color: #163d36;
+  border: 2px solid #173d37;
+  border-radius: 9px;
+  padding: 0.65em 0.9em;
+  box-shadow: 0 3px #173d37;
+  font-size: inherit;
+}
+#cooking .red-button {
+  background: #e4432d;
+  color: #fff1d0;
+  box-shadow:
+    inset 0 -3px #af2921,
+    0 3px #173d37;
+  font: 900 1.5em "Barlow Condensed";
+  text-transform: uppercase;
+}
+#cooking input,
+#cooking select {
+  font: inherit;
+  padding: 6px;
+  border: 1px solid #ac9570;
+  border-radius: 6px;
+  color: #163d36;
+  background: #fff8e4;
+  width: auto;
+  max-width: 140px;
+}
+#cooking input[type="number"] {
+  width: 80px;
+}
+#cooking input[type="checkbox"] {
+  width: 18px;
+}
+#cooking label {
+  font-size: 0.9em;
+  gap: 10px;
+  margin: 13px 0;
+}
+#cooking p {
+  line-height: 1.6;
+  margin: 13px 0;
+}
+#cooking h3 {
+  font-size: 1.6em;
+}
+#cooking small {
+  display: block;
+  font-size: 0.78em;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+#cooking .cook-top {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  border: 1px solid #71947a;
+  background: #12382fef;
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+#cooking .cook-top small {
+  font: 900 15px "Barlow Condensed";
+  letter-spacing: 2px;
+  color: #ffca42;
+}
+.cook-top strong {
+  display: block;
+}
+.cook-top svg {
+  width: 20px;
+  height: 20px;
+}
+#cook-status {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+#cook-status strong,
+#cook-status .timer {
+  font: 900 2em "Barlow Condensed";
+  color: #ffcf48;
+}
+#cook-actions {
+  display: flex;
+  gap: 8px;
+}
+#cooking nav {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 7px;
+  background: #153c36ed;
+  padding: 9px;
+  border-radius: 14px;
+}
+#cooking nav:empty {
+  display: none;
+}
+#cooking aside {
+  position: absolute;
+  right: 20px;
+  top: 100px;
+  bottom: 95px;
+  width: min(370px, 90vw);
+  border: 3px solid #163d36;
+  background: #fff1d0;
+  color: #163d36;
+  border-radius: 18px;
+  box-shadow: 0 6px #163d36;
+  padding: 22px;
+  overflow: auto;
+}
+#cooking aside[hidden] {
+  display: none;
+}
+#cooking .panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+#cooking .panel-heading h2 {
+  font-size: 2.3em;
+}
+#cooking .panel-heading button {
+  font-size: 20px;
+  padding: 1px 9px;
+}
+#cooking .button-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+#cooking .intro {
+  font: 900 2em "Barlow Condensed";
+  color: #bb3525;
+}
+.instruction-strip {
+  background: #e4d2aa;
+  border-radius: 9px;
+  padding: 15px;
+  line-height: 1.7;
+}
+#cooking article {
+  padding: 16px 0;
+  border-bottom: 1px solid #cfb991;
+}
+#cooking .cook-shop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  width: 100%;
+  margin: 12px 0;
+  padding: 13px;
+}
+.cook-shop strong,
+.cook-shop b {
+  font: 900 1.5em "Barlow Condensed";
+}
+.cook-shop > b,
+.cook-shop > strong {
+  color: #b53525;
+  white-space: nowrap;
+}
+.recipe-icons {
+  display: flex;
+  gap: 8px;
+}
+.recipe-icons svg {
+  width: 30px;
+  height: 30px;
+}
+.supply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.supply svg {
+  width: 25px;
+  height: 25px;
+  vertical-align: middle;
+}
+.cook-camera {
+  position: absolute;
+  left: 20px;
+  bottom: 90px;
+  display: flex;
+  gap: 5px;
+}
+.cook-camera button {
+  padding: 7px 10px !important;
+}
+#cook-tickets {
+  position: absolute;
+  top: 100px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  gap: 9px;
+  pointer-events: none;
+}
+#cooking .cook-ticket {
+  pointer-events: auto;
+  padding: 10px 12px 15px;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  min-width: 100px;
+  max-width: 180px;
+  flex: 0 1 auto;
+}
+#cooking .cook-ticket strong {
+  display: block;
+  font: 900 1.55em "Barlow Condensed";
+  text-transform: uppercase;
+}
+.cook-ticket > div {
+  display: flex;
+  margin-top: 6px;
+  gap: 4px;
+}
+.cook-ticket svg {
+  width: 28px;
+  height: 28px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.cook-ticket i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  background: #64ad57;
+}
+.cook-station {
+  position: absolute;
+  translate: -50% -50%;
+  font: 900 clamp(12px, 1.1vw, 18px) "Barlow Condensed" !important;
+  background: #153c36f2 !important;
+  color: #fff1d0 !important;
+  white-space: nowrap;
+  padding: 4px 7px !important;
+  border: 0 !important;
+  box-shadow: 0 2px #0005 !important;
+}
+.cook-station.active {
+  background: #ffdc80 !important;
+  color: #163d36 !important;
+}
+.cook-station.queued {
+  background: #d4422b !important;
+}
+.cook-station.oven-ready {
+  background: #22865c !important;
+  outline: 2px solid #ffe29b;
+}
+.cook-station:hover {
+  outline: 2px solid #ffcf48;
+}
+#cook-held {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
+  background: #12382ff5;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 13px 20px;
+  border-radius: 15px;
+  white-space: nowrap;
+}
+#cook-held b {
+  color: #ffcf48;
+}
+#cook-toast {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 90px;
+  background: #12382ff0;
+  padding: 10px 20px;
+  border-radius: 12px;
+  max-width: 60vw;
+  text-align: center;
+  pointer-events: none;
+}
+#cook-toast:empty {
+  display: none;
+}
+.cook-actor {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 10px !important;
+  padding: 3px 7px !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.cook-actor[data-id="player"] {
+  background: #ffcf48 !important;
+  pointer-events: none;
+}
+#cook-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 23vh "Barlow Condensed";
+  background: #143c3244;
+  text-shadow: 0 8px #12382f;
+  pointer-events: none;
+}
+#cook-count[hidden] {
+  display: none;
+}
+.earnings p {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #d2be96;
+  padding: 5px 0;
+  font-size: 0.95em;
+}
+.earnings p:last-child {
+  font-size: 1.2em;
+  color: #ae3022;
+}
+.shift-rating {
+  text-align: center;
+  color: #e79717;
+  font-size: 3.4em;
+}
+.result-number {
+  text-align: center;
+  font: 900 2.3em "Barlow Condensed" !important;
+}
+.attempt meter {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+.attempt p {
+  font-size: 0.9em;
+}
+#cooking aside > button {
+  margin: 7px 6px 7px 0;
+}
+@media (max-width: 1000px) {
+  #cooking {
+    font-size: 12px;
+  }
+  #cook-status {
+    gap: 10px;
+  }
+  #cooking aside {
+    width: 320px;
+  }
+  #cooking nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 95vw;
+    width: max-content;
+    bottom: 10px;
+  }
+  #cook-held {
+    gap: 10px;
+    font-size: 11px;
+    max-width: 95vw;
+  }
+  #cook-tickets {
+    gap: 5px;
+  }
+  #cooking .cook-ticket {
+    padding: 7px 8px 12px;
+    min-width: 80px;
+  }
+  .cook-ticket:nth-child(n + 5) {
+    display: none;
+  }
+  .cook-ticket svg {
+    width: 20px;
+    height: 24px;
+  }
+  .cook-station {
+    font-size: 12px !important;
+  }
+  #cook-toast {
+    max-width: 80vw;
+  }
+  .cook-camera {
+    bottom: 125px;
+  }
+  .cook-top small {
+    display: none !important;
+  }
+}
+#cooking .equipment-card {
+  padding: 12px;
+  background: #fffae9;
+  border: 1px solid #d8bf92;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+#cooking .equipment-card > img {
+  display: block;
+  width: 100%;
+  height: 115px;
+  object-fit: contain;
+  background: #e7d8b7;
+  border-radius: 9px;
+  margin-bottom: 8px;
+}
+.equipment-card > strong {
+  font: 900 1.7em "Barlow Condensed";
+}
+.equipment-card .button-row {
+  margin-bottom: 2px !important;
+}
+.equipment-large {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  background: #e7d8b7;
+  border-radius: 12px;
+}
+#cooking li {
+  line-height: 1.6;
+  padding: 6px 0;
+}
+.customer-label {
+  position: absolute;
+  translate: -50% -100%;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  font-size: 10px;
+  white-space: nowrap;
+  gap: 3px;
+}
+.customer-label b {
+  background: #f7e8c5;
+  color: #273e34;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.customer-label span {
+  background: #12382fed;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  max-width: 190px;
+  white-space: normal;
+  text-align: center;
+}
+.cook-ticket small {
+  font-size: 0.68em;
+  color: #51634e;
+  margin-top: 3px;
+}
+.cook-ticket strong {
+  white-space: normal;
+  line-height: 1.05;
+}
+.cook-station.hovered {
+  outline: 3px solid #ffce47;
+  filter: brightness(1.18);
+}
+#cook-hover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#cook-hover polygon {
+  fill: #ffcf4833;
+  stroke: #ffcf48;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+#cooking
+  .cook-station:not(
+    .hovered,
+    .important,
+    .active,
+    .queued,
+    :hover,
+    :focus-visible
+  ) {
+  opacity: 0;
+}
+#cooking.exterior #cook-labels,
+#cooking.exterior #cook-workers {
+  display: none;
+}
+#cooking .cook-camera {
+  bottom: 77px;
+  gap: 4px;
+}
+#cooking .cook-camera button {
+  font-size: 13px;
+  padding: 6px 9px !important;
+}
+#cooking #cook-tickets {
+  overflow: auto;
+  scrollbar-width: thin;
+  max-height: 150px;
+}
+#cooking #cook-tickets .cook-ticket {
+  flex: none;
+  display: block;
+}
+#cooking .cook-top {
+  background: #10372ff2;
+  box-shadow: 0 4px 12px #17242033;
+}
+#cooking #cook-toast {
+  bottom: 75px;
+  max-width: 43vw;
+}
+@media (max-width: 1150px) {
+  #cooking .cook-camera {
+    bottom: 12px;
+    max-width: 25vw;
+    flex-wrap: wrap;
+  }
+  #cooking #cook-toast {
+    max-width: 54vw;
+  }
+}
+#cooking.placing .cook-station {
+  pointer-events: none;
+}
+#cooking #cook-tickets {
+  display: flex;
+  flex-direction: column;
+  right: auto;
+  width: clamp(166px, 15vw, 230px);
+  top: 100px;
+  bottom: 142px;
+  max-height: none;
+  scrollbar-width: thin;
+  pointer-events: auto;
+  padding: 0 5px 6px 0;
+}
+#cooking #cook-tickets:empty {
+  display: none;
+}
+#cooking #cook-tickets .cook-ticket {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  padding: 7px 11px 12px;
+}
+#cooking .cook-ticket strong {
+  font-size: 1.24em;
+}
+#cooking #cook-toast {
+  bottom: clamp(83px, 8.8vh, 115px);
+}
+#cooking #cook-held {
+  padding: 10px 16px;
+}
+#cooking .cook-actor {
+  pointer-events: none;
+}
+#cooking .cook-actor:not([data-id="player"]) {
+  pointer-events: auto;
+}
+@media (max-width: 1000px) {
+  #cooking #cook-tickets {
+    width: 145px;
+    left: 8px;
+    top: 85px;
+  }
+}
+#cook-target {
+  position: absolute;
+  top: 99px;
+  left: 50%;
+  translate: -50% 0;
+  background: #10372ff2;
+  color: #fff3ce;
+  border: 1px solid #ffe1a7;
+  border-radius: 10px;
+  padding: 7px 13px;
+  pointer-events: none;
+}
+#cook-target:empty,
+.focus #cook-customers,
+.focus #cook-toast:empty {
+  display: none;
+}
+#cooking.service .cook-station:not(.important, .queued, :focus-visible) {
+  opacity: 0 !important;
+}
+#cooking.service .cook-station:not(.important) {
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  line-height: 1;
+  padding: 0 !important;
+  border-radius: 50%;
+  font-family: Inter;
+  font-size: 11px !important;
+}
+#cooking.service .cook-station.low-bin {
+  background: #ffd66d !important;
+  color: #192b22 !important;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  padding: 0 !important;
+  font: 900 12px Inter !important;
+  box-shadow: 0 0 0 2px #402b20 !important;
+}
+#cooking.service .cook-station.empty-bin,
+#cooking .stock-alert.empty {
+  background: #bb382b !important;
+  color: #fff !important;
+}
+#cooking .stock-alert {
+  background: #ffcc57;
+}
+#cooking #cook-actions button[aria-pressed="true"] {
+  background: #ffc54b;
+}
+#cooking .demo {
+  margin-top: 16px;
+}
+#cooking .demo summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+#cooking .demo button {
+  margin-bottom: 6px;
+}
+#cooking.service .cook-actor {
+  pointer-events: none !important;
+  font-size: 9px !important;
+  padding: 2px 4px !important;
+}
+@media (max-width: 1280px) {
+  #cooking.service #cook-status {
+    gap: 9px;
+  }
+  #cooking.service #cook-status b:not(.timer) {
+    display: none;
+  }
+  #cooking .cook-top {
+    gap: 6px;
+  }
+  #cooking #cook-actions button {
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 1020px) {
+  #cooking.service #cook-status span {
+    display: none;
+  }
+  #cooking.service .cook-top small {
+    letter-spacing: 0;
+  }
+}
+/* Keep the cooking surface open between the clock and controls. */
+#cooking.service .cook-top{top:10px;left:12px;right:12px;padding:0;gap:5px;background:none;border:none;box-shadow:none;pointer-events:none}
+#cooking.service .cook-top>div{border-radius:12px;background:#10372fea;padding:6px 10px;pointer-events:auto;box-shadow:0 2px 6px #0002}
+#cooking.service .cook-top strong,#cooking.service .cook-top small{font-size:14px;line-height:1.1}
+#cooking.service #cook-status{display:flex;margin-right:auto}
+#cooking.service #cook-status>*:not(.timer){display:none}
+#cooking.service #cook-actions{padding:4px;gap:4px;flex-wrap:wrap}
+#cooking.service #cook-actions button{font-size:14px;padding:5px 9px;min-height:31px}
+#cooking.service #cook-tickets{top:68px}
+@media(max-width:700px){#cooking.service #cook-tickets{top:95px}#cooking.service .cook-top>div{padding:4px}#cooking.service #cook-actions button{font-size:12px;padding:3px 6px}}
