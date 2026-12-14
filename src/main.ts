@@ -10,10 +10,12 @@ import { home, tool, symbol } from "./ui";
 import { Campaign } from "./cooking/campaign";
 import { prefs, sound, unlock } from "./sound";
 import "./style.css";
+import "./mobile.css";
+import { installHelp } from "./pwa";
 const root = document.querySelector("main")!;
 if (!document.createElement("canvas").getContext("webgl2"))
   root.innerHTML =
-    '<div id="overlay"><section class="panel"><h2>Pizza Rush needs WebGL 2</h2>Enable hardware acceleration or try a recent desktop browser.</section></div>';
+    '<div id="overlay"><section class="panel"><h2>Pizza Rush needs WebGL 2</h2>Enable hardware acceleration or try a recent browser.</section></div>';
 else boot();
 async function boot() {
   const v = new View(await loadChef());
@@ -99,7 +101,7 @@ async function boot() {
     pausedFrom = mode;
     mode = "settings";
     panel(
-      `<h1>Settings</h1><label>Master<input type="range" data-key="master" value="${prefs.master}"></label><label>Environment<input type="range" data-key="environment" value="${prefs.environment}"></label><label>Sound effects<input type="range" data-key="effects" value="${prefs.effects}"></label><label>Music<input type="range" data-key="music" value="${prefs.music}"></label><label>Graphics<select data-key="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label><label>Render scale<input type="range" data-key="ratio" min=".5" max="2" step=".25" value="${prefs.ratio}"></label>${button("close", "Done", true)}${location.protocol !== "file:" && document.querySelector("meta[name=kit]") ? '<div class="downloads"><a download href="Pizza-Rush.html">Save offline game</a><a download href="Pizza-Rush.zip">Source &amp; guide</a></div>' : ""}`,
+      `<h1>Settings</h1><label>Master<input type="range" data-key="master" value="${prefs.master}"></label><label>Environment<input type="range" data-key="environment" value="${prefs.environment}"></label><label>Sound effects<input type="range" data-key="effects" value="${prefs.effects}"></label><label>Music<input type="range" data-key="music" value="${prefs.music}"></label><label>Graphics<select data-key="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label><label>Render scale<input type="range" data-key="ratio" min=".5" max="2" step=".25" value="${prefs.ratio}"></label>${installHelp()}${button("close", "Done", true)}${location.protocol !== "file:" && document.querySelector("meta[name=kit]") ? '<div class="downloads"><a download href="Pizza-Rush.html">Save offline game</a><a download href="Pizza-Rush.zip">Source &amp; guide</a></div>' : ""}`,
     );
     root.querySelector("select")!.value = "" + prefs.quality;
   }

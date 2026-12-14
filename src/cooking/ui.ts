@@ -75,17 +75,44 @@ export class Interactive {
         Math.min(1.8, camera.zoom * Math.exp(-e.deltaY * 0.001)),
       );
     };
-    this.root.onpointerdown = (e) => {
-      dragged = false;
-      if (
-        !(e.target as Element).closest(
-          "button,aside,header,nav,.cook-camera",
-        ) &&
-        !this.placement
-      )
-        drag = { x: e.clientX, y: e.clientY };
+    const fingers = new Map<number, { x: number; y: number }>();
+    const distance = () => {
+      const [a, b] = Array.from(fingers.values());
+      return Math.hypot(a.x - b.x, a.y - b.y);
     };
-    window.addEventListener("pointerup", () => (drag = undefined));
+    let pinch = 0;
+    this.root.onpointerdown = (e) => {
+      if (!fingers.size) dragged = false;
+      if (
+        (e.target as Element).closest(
+          "button,aside,header,nav,.cook-camera,#cook-tickets,.quick,.place-tools,#cook-held",
+        )
+      )
+        return;
+      const point = { x: e.clientX, y: e.clientY };
+      if (e.pointerType === "touch") {
+        fingers.set(e.pointerId, point);
+        if (fingers.size >= 2) {
+          dragged = true;
+          drag = undefined;
+          pinch = distance() / camera.zoom;
+          return;
+        }
+      }
+      if (!this.placement || e.pointerType === "touch") drag = point;
+    };
+    const release = (e: PointerEvent) => {
+      fingers.delete(e.pointerId);
+      drag = undefined;
+      if (fingers.size < 2) pinch = 0;
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", () => {
+      fingers.clear();
+      pinch = 0;
+      drag = undefined;
+    });
     this.root.onclick = (e) => {
       if (!dragged) this.click(e);
       dragged = false;
@@ -114,6 +141,14 @@ export class Interactive {
     };
     this.root.onchange = (e) => void this.change(e);
     this.root.onpointermove = (e) => {
+      if (fingers.has(e.pointerId)) {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch) {
+          camera.wide = false;
+          camera.zoom = Math.max(0.54, Math.min(2.4, distance() / pinch));
+          return;
+        }
+      }
       if (drag && e.buttons) {
         const dx = e.clientX - drag.x,
           dy = e.clientY - drag.y;
@@ -127,6 +162,7 @@ export class Interactive {
           return;
         }
       }
+      if (e.pointerType === "touch") return;
       if (!this.placement) {
         const ignored = (e.target as Element).closest(
           "aside,header,nav,.cook-camera",
@@ -298,7 +334,7 @@ export class Interactive {
       (s.locks[f.id] && s.locks[f.id] !== "player" ? " · In use" : "");
   }
   shell() {
-    this.root.innerHTML = `<header class="cook-top"><div><small>PIZZA RUSH · BASIL STREET</small><strong id="cook-title"></strong></div><div id="cook-status"></div><div id="cook-actions"></div></header><svg id="cook-hover"><polygon></polygon></svg><div id="cook-tickets"></div><div id="cook-labels"></div><div id="cook-workers"></div><div id="cook-customers"></div><div id="cook-target"></div><div id="cook-toast" role="status"></div><div id="cook-count"></div><div id="cook-held"></div><aside hidden></aside><nav></nav><div class="cook-camera">${button("zoomIn", "＋", 'aria-label="Zoom in"')}${button("zoomOut", "−", 'aria-label="Zoom out"')}${button("district", "City")}${button("center", "Center")}${button("screen", "⛶", 'aria-label="Fullscreen"')}<select id="cook-overlay" aria-label="Kitchen overlay"><option>None</option><option>Paths</option><option>Heatmap</option><option>Utilization</option></select></div>`;
+    this.root.innerHTML = `<div class="touch-board"></div><header class="cook-top"><div><small>PIZZA RUSH · BASIL STREET</small><strong id="cook-title"></strong></div><div id="cook-status"></div><div id="cook-actions"></div></header><svg id="cook-hover"><polygon></polygon></svg><div id="cook-tickets"></div><div id="cook-labels"></div><div id="cook-workers"></div><div id="cook-customers"></div><div id="cook-target"></div><div id="cook-toast" role="status"></div><div id="cook-count"></div><div id="cook-held"></div><div class="quick" aria-label="Station shortcuts"></div><div class="place-tools">${button("turnPreview", "Rotate")}${button("placeNow", "Confirm")}${button("cancelPlace", "Cancel")}</div><aside hidden></aside><nav></nav><div class="cook-camera">${button("zoomIn", "＋", 'aria-label="Zoom in"')}${button("zoomOut", "−", 'aria-label="Zoom out"')}${button("district", "City")}${button("center", "Center")}${button("screen", "⛶", 'aria-label="Fullscreen"')}<select id="cook-overlay" aria-label="Kitchen overlay"><option>None</option><option>Paths</option><option>Heatmap</option><option>Utilization</option></select></div>`;
     this.labels();
     this.hud();
   }
@@ -307,10 +343,13 @@ export class Interactive {
     this.visual.view.clearPreview();
     this.visual.view.previewHour = 0;
     this.tab = "";
+    this.root.dataset.panel = "";
     this.panelEl.hidden = true;
     this.visual.view.build = false;
   }
   notice(s: string) {
+    if (matchMedia("(pointer: coarse)").matches)
+      s = s.replace(/click/gi, "Tap");
     this.message = s;
     const el = this.root.querySelector("#cook-toast");
     if (el) el.textContent = s;
@@ -322,6 +361,46 @@ export class Interactive {
           `<button class="cook-station" data-station="${f.id}" id="cook-${f.id}" aria-label="${esc(equipment(f).name)}"></button>`,
       )
       .join("");
+    this.root.querySelector(".quick")!.innerHTML =
+      this.phase === "play"
+        ? [...this.c.config.fixtures]
+            .sort((a, b) => {
+              const rank = (f: typeof a) =>
+                (
+                  ({
+                    s0: 0,
+                    s8: 1,
+                    s1: 2,
+                    s2: 3,
+                    s10: 4,
+                    s11: 5,
+                    s12: 6,
+                  }) as Record<string, number>
+                )[f.id] ?? 7;
+              return rank(a) - rank(b);
+            })
+            .map((f) => {
+              const d = equipment(f);
+              const title =
+                d.ingredient ||
+                d.name
+                  .replace(/ station| counter/gi, "")
+                  .replace("Preparation", "Prep")
+                  .replace("Packaging", "Box")
+                  .replace("Serving", "Serve")
+                  .replace("Basic oven", "Oven");
+              const same = this.c.config.fixtures.filter(
+                (o) => o.type === f.type,
+              );
+              return button(
+                "quick",
+                esc(title) +
+                  (same.length > 1 ? " " + (same.indexOf(f) + 1) : ""),
+                'data-station="' + f.id + '"',
+              );
+            })
+            .join("")
+        : "";
     this.root.querySelector("#cook-workers")!.innerHTML =
       this.phase === "play"
         ? '<span class="cook-actor" id="chef-player" data-id="player">YOU</span>'
@@ -331,6 +410,7 @@ export class Interactive {
     this.placement = undefined;
     if (tab === "Build" || tab === "Expand") this.visual.view.recenter();
     this.tab = tab;
+    this.root.dataset.panel = tab;
     this.panelEl.hidden = false;
     this.visual.view.build = tab === "Build" && this.phase === "plan";
     let html = "";
@@ -360,7 +440,7 @@ export class Interactive {
       html = `<p>Extend the kitchen by one column to ${c.config.width + 1} × ${c.config.depth}. The lobby, roof and entrance move with the new wall.</p>${button("expand", "Confirm · $" + c.expansionCost)}`;
     } else this.visual.view.clearPreview();
     if (tab === "Welcome")
-      html = `<p class="intro">Cook. Earn. Build. Upgrade.</p><p>You are the chef. Click ingredients and stations to walk over and interact.</p><div class="instruction-strip">Dough → Prep → Sauce → Prep → Cheese → Prep</div><p>Click Prep again to lift your pizza. Bake it, collect it when ready, then Box → Serve.</p><p>Wheel to zoom, drag to pan, or choose City for a wider view. Hover over equipment to see its name.</p>${c.mode === "career" ? number("Shift seconds", "duration", settings.duration, 30, 600) : ""}${button("dismiss", "Let’s cook", 'class="red-button"')}`;
+      html = `<p class="intro">Cook. Earn. Build. Upgrade.</p><p>You are the chef. Tap ingredients and stations to walk over and interact.</p><div class="instruction-strip">Dough → Prep → Sauce → Prep → Cheese → Prep</div><p>Tap Prep again to lift your pizza. Bake it, collect it when ready, then Box → Serve.</p><p>Pinch or use the wheel to zoom. Drag to pan. On phones, swipe through station shortcuts below the kitchen.</p>${c.mode === "career" ? number("Shift seconds", "duration", settings.duration, 30, 600) : ""}${button("dismiss", "Let’s cook", 'class="red-button"')}`;
     if (tab === "Welcome" && c.mode === "sandbox")
       html +=
         '<details class="demo"><summary>BUSA315 layout demo</summary><p>One chef, cheese only, same demand. Choose a fresh trial and press Play shift.</p>' +
@@ -580,6 +660,18 @@ export class Interactive {
           : "<p>Recovery shift left. Sell spare equipment or cut wages. Close at $0 or above to avoid bankruptcy.</p>" +
             html;
     }
+    if (matchMedia("(pointer: coarse), (max-width: 900px)").matches) {
+      html = html
+        .replace(
+          "R rotates your preview. Escape cancels.",
+          "Tap a tile and use Rotate or Cancel.",
+        )
+        .replace(
+          "place the preview on the floor, then click to buy.",
+          "tap a floor tile, then Confirm to buy.",
+        )
+        .replace("Press F to fetch it.", "Tap the stock alert to fetch it.");
+    }
     this.panelEl.innerHTML = `<div class="panel-heading"><h2>${tab === "Results" ? "Shift complete" : tab}</h2>${tab !== "Results" ? button("dismiss", "×", 'aria-label="Close panel"') : ""}</div>${html}`;
     this.panelEl.scrollTop = 0;
     const flowSelect =
@@ -591,8 +683,12 @@ export class Interactive {
     const p = this.placement!;
     const ok = this.visual.view.preview(p.type, p.x, p.z, p.rotation, p.id);
     this.notice(
-      (ok ? "Click to confirm" : "Choose an empty, reachable spot") +
-        " · R rotates · Escape cancels",
+      matchMedia("(pointer: coarse), (max-width: 900px)").matches
+        ? ok
+          ? "Tap a tile, then Confirm"
+          : "Choose an empty, reachable tile"
+        : (ok ? "Click to confirm" : "Choose an empty, reachable spot") +
+            " · R rotates · Escape cancels",
     );
   }
   refresh() {
@@ -666,7 +762,7 @@ export class Interactive {
                 ? "Empty"
                 : urgent.left) +
             more +
-            (needs ? " · F" : ""),
+            (needs && !matchMedia("(pointer: coarse)").matches ? " · F" : ""),
           'class="stock-alert ' +
             (urgent.left === 0 ? "empty" : "") +
             '" title="' +
@@ -680,10 +776,11 @@ export class Interactive {
     this.root.classList.toggle("placing", !!this.placement);
     this.root.classList.toggle("exterior", this.visual.view.exterior);
     this.root.querySelector(".cook-top small")!.textContent =
-      clock(this.visual.view.worldHour) +
-      (play ? " · OPEN" : " · CLOSED") +
-      " · " +
-      cash(c.money + (play ? s!.income + s!.tips : 0));
+      (matchMedia("(pointer: coarse), (max-width: 900px)").matches
+        ? ""
+        : clock(this.visual.view.worldHour) +
+          (play ? " · OPEN" : " · CLOSED") +
+          " · ") + cash(c.money + (play ? s!.income + s!.tips : 0));
     this.root.querySelector("#cook-title")!.textContent =
       c.mode === "career"
         ? "Lv " +
@@ -793,7 +890,7 @@ export class Interactive {
       const held = s!.player.held;
       html(
         "#cook-held",
-        `<span><b>Holding</b> ${held ? (typeof held === "string" ? held : held.state + " pizza") : "nothing"}</span><span>${s!.player.queue.length ? "→ " + (s!.player.queue[0].s.name === "__walk" ? "Walking" : equipment(s!.fixture(s!.player.queue[0].s.name)).name) + (s!.player.queue.length > 1 ? " +" + (s!.player.queue.length - 1) : "") : "Click a station to interact"}</span>${c.assistants.some((a) => a.type === "Oven" && a.enabled) ? button("ready", "Ready → oven helper", 'title="Or press Space"') : ""}`,
+        `<span><b>Holding</b> ${held ? (typeof held === "string" ? held : held.state + " pizza") : "nothing"}</span><span>${s!.player.queue.length ? "→ " + (s!.player.queue[0].s.name === "__walk" ? "Walking" : equipment(s!.fixture(s!.player.queue[0].s.name)).name) + (s!.player.queue.length > 1 ? " +" + (s!.player.queue.length - 1) : "") : "Tap a station"}</span>${c.assistants.some((a) => a.type === "Oven" && a.enabled) ? button("ready", "Ready → oven helper", 'title="Or press Space"') : ""}`,
       );
       if (s!.player.time < s!.player.until) this.notice(s!.player.note);
       else this.notice(s!.hint());
@@ -938,7 +1035,12 @@ export class Interactive {
         return;
       }
       if (!k) {
-        if (target.closest("aside,header,nav,.cook-camera")) return;
+        if (
+          target.closest(
+            "aside,header,nav,.cook-camera,.quick,.place-tools,#cook-held,#cook-tickets",
+          )
+        )
+          return;
         if (this.visual.view.exterior) {
           this.visual.view.recenter();
           return;
@@ -946,7 +1048,12 @@ export class Interactive {
         const p = this.visual.view.tile(e.clientX, e.clientY);
         if (this.placement) {
           const g = this.placement;
-          if (p) Object.assign(g, p);
+          if (!p) return;
+          Object.assign(g, p);
+          if (matchMedia("(pointer: coarse), (max-width: 900px)").matches) {
+            this.preview();
+            return;
+          }
           this.c.placement(g.type, g.x, g.z, g.rotation, g.id);
           this.placement = undefined;
           this.visual.view.clearPreview();
@@ -978,6 +1085,26 @@ export class Interactive {
       }
       sound("pop");
       switch (k) {
+        case "turnPreview":
+          if (this.placement) {
+            this.placement.rotation = (this.placement.rotation + 90) % 360;
+            this.preview();
+          }
+          return;
+        case "cancelPlace":
+          this.closePanel();
+          this.hud();
+          this.notice("Placement cancelled");
+          return;
+        case "placeNow": {
+          const g = this.placement;
+          if (!g) return;
+          this.c.placement(g.type, g.x, g.z, g.rotation, g.id);
+          this.closePanel();
+          this.refresh();
+          this.notice("Kitchen updated");
+          return;
+        }
         case "panel":
           this.panel(a!.dataset.tab!);
           return;

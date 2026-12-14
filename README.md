@@ -75,3 +75,11 @@ Run `node tests/city.mjs` against the production preview for the browser capture
 Choose Sandbox and expand **BUSA315 layout demo** in the welcome panel before dismissing it. Choose a trial, then Play shift. Each trial starts with the same menu, seed, stock and chef. Use the left preparation counter. The experiment in scripts/line-study.ts supplies station commands at the first available tick for six consecutive cheese pizzas. Run `node_modules/.bin/vite-node scripts/line-study.ts` to reproduce the measurements. The main game always needs a player.
 
 **Team** pauses service for helper settings. **Focus** or **H** hides the helpers and customer labels while their work continues. Hover a station to see its name, stock and availability at the top of the screen. Low bins show remaining portions at three or fewer. An exclamation mark means empty, and a cross means the store has run out. Press **F** or click the stock alert with empty hands and no queued jobs to walk to storage and refill from remaining supplies. An empty station can also be refilled directly. Buy depleted ingredients between shifts.
+
+## Install on iPhone
+
+Open the hosted game in Safari. Use Share → Add to Home Screen, enable Open as Web App if offered, and tap Add. Launch from the icon once while online. In Settings, wait for “Saved for offline play on this device.” Saves belong to the current browser or installed app. Export a backup in Save before switching devices or clearing site data.
+
+Pinch to zoom and drag to pan. Tap the kitchen directly or swipe through station shortcuts at the bottom. Swipe order tickets to see the rest. To place equipment, select a tile, rotate as needed, and confirm. The game pauses when you switch apps during a cooking shift.
+
+Run `npm ci`, `npm test`, and `npm run build`. Publish **all** files in dist together over HTTPS. The build creates a scoped service worker with a version derived from the app and icons. A local HTML file alone cannot install the PWA. To test touch controls with Chromium, run `npm run preview` and in another terminal run `TEST_URL=http://localhost:4000/ node tests/mobile.mjs`.

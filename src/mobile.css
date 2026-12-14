@@ -1,0 +1,583 @@
+.install-help {
+  font:
+    700 14px/1.5 Inter,
+    sans-serif;
+  text-align: left;
+  margin: 1rem 0;
+}
+.install-help p {
+  margin-top: 0.45em;
+}
+#offline-state {
+  color: #17654c;
+}
+.touch-board,
+.quick,
+.place-tools {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  :root {
+    --t: max(8px, env(safe-area-inset-top));
+    --b: max(10px, env(safe-area-inset-bottom));
+    --l: max(8px, env(safe-area-inset-left));
+    --r: max(8px, env(safe-area-inset-right));
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+  }
+  body > canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  html,
+  body {
+    overscroll-behavior: none;
+    overflow: hidden;
+    width: 100%;
+    height: 100dvh;
+  }
+  body:after {
+    display: none;
+  }
+  body,
+  button {
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button,
+  select {
+    touch-action: manipulation;
+  }
+  button:hover {
+    transform: none;
+  }
+  input,
+  select,
+  textarea,
+  #cooking input,
+  #cooking select {
+    font-size: 16px;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  main,
+  #cooking,
+  #overlay {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  main:has(#home) {
+    background: linear-gradient(0deg, #062723bb, transparent 90%);
+  }
+  .tools {
+    top: var(--t);
+    right: var(--r);
+    z-index: 2;
+  }
+  .tool {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 18px;
+  }
+  [data-do="fullscreen"],
+  [data-action="screen"] {
+    display: none;
+  }
+  #home.tycoon-home {
+    top: var(--t);
+    bottom: var(--b);
+    left: var(--l);
+    right: var(--r);
+    width: auto;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 1.2dvh, 13px);
+    overflow: auto;
+    padding: 6px;
+  }
+  #home.tycoon-home > * {
+    flex-shrink: 0;
+  }
+  #home.tycoon-home .logo {
+    width: min(66vw, 35dvh);
+    max-height: 24dvh;
+    margin: 0 0 1.6dvh;
+  }
+  #home.tycoon-home .tagline {
+    font-size: 14px;
+    margin: 0 0 1dvh;
+    text-shadow: 0 1px 4px #052f27;
+  }
+  #home.tycoon-home .btn {
+    font-size: clamp(18px, 2.65dvh, 24px);
+    width: min(74vw, 320px);
+    min-height: 44px;
+    margin: 0;
+    padding: 6px;
+  }
+  .busa-credit {
+    background: #0f372fe8;
+    border-radius: 14px;
+    padding: 6px 20px;
+    line-height: 1.28;
+    margin-top: 4px;
+  }
+  #overlay {
+    padding: var(--t) var(--r) var(--b) var(--l);
+  }
+  #overlay .panel {
+    padding: 16px;
+    max-height: calc(100dvh - var(--t) - var(--b) - 14px);
+    width: min(93vw, 435px);
+  }
+  #overlay .btn {
+    min-height: 44px;
+  }
+  .touch-board {
+    display: block;
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+  }
+  #cooking {
+    font-size: 13px;
+  }
+  #cooking .cook-top,
+  #cooking.service .cook-top {
+    top: var(--t);
+    left: var(--l);
+    right: var(--r);
+    padding: 4px 6px;
+    gap: 4px;
+    z-index: 4;
+    min-height: 48px;
+  }
+  #cooking .cook-top > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+  #cooking .cook-top small,
+  #cooking.service .cook-top small {
+    display: block !important;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #cooking #cook-title {
+    display: block;
+    font: 900 15px/1.16 "Barlow Condensed";
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #cooking #cook-status {
+    display: none;
+  }
+  #cooking.service .cook-top {
+    padding: 0;
+  }
+  #cooking.service .cook-top > div:first-child {
+    flex: 0 1 142px;
+  }
+  #cooking.service #cook-status {
+    display: flex;
+    font-size: 10px;
+    padding: 7px;
+  }
+  #cooking #cook-actions,
+  #cooking.service #cook-actions {
+    gap: 4px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    max-width: 66%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    direction: rtl;
+    padding: 3px 3px 5px;
+  }
+  #cooking #cook-actions button,
+  #cooking.service #cook-actions button {
+    direction: ltr;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px;
+    font-size: 13px;
+    flex: none;
+  }
+  #cooking #cook-actions .red-button {
+    font-size: 18px;
+  }
+  #cooking .cook-station,
+  #cook-customers,
+  #cook-hover,
+  #cook-workers {
+    pointer-events: none;
+  }
+  #cooking #cook-customers,
+  #cook-target {
+    display: none;
+  }
+  #cooking #cook-tickets,
+  #cooking.service #cook-tickets {
+    top: calc(var(--t) + 52px);
+    left: var(--l);
+    right: var(--r);
+    bottom: auto;
+    width: auto;
+    max-height: 100px;
+    flex-direction: row;
+    overflow: auto hidden;
+    z-index: 2;
+    gap: 5px;
+  }
+  #cooking #cook-tickets .cook-ticket {
+    display: block;
+    flex: 0 0 auto;
+    min-width: 120px;
+    width: auto;
+    max-width: 230px;
+    padding: 5px 8px 10px;
+  }
+  #cooking .cook-ticket strong {
+    font-size: 16px;
+  }
+  #cooking .cook-ticket div {
+    margin-top: 1px;
+    gap: 2px;
+  }
+  #cooking .cook-ticket svg {
+    height: 20px;
+    width: 20px;
+  }
+  #cooking nav,
+  #cooking .quick {
+    position: absolute;
+    bottom: var(--b);
+    left: var(--l);
+    right: var(--r);
+    z-index: 4;
+    max-width: none;
+    width: auto;
+    translate: none;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 5px 6px 8px;
+    scrollbar-width: thin;
+    border-radius: 13px;
+    background: #10372ff2;
+  }
+  #cooking.service .quick {
+    display: flex;
+  }
+  #cooking nav button,
+  #cooking .quick button {
+    min-height: 44px;
+    flex: none;
+    padding: 5px 12px;
+  }
+  #cooking .quick button[data-station="s0"],
+  #cooking .quick button[data-station="s1"],
+  #cooking .quick button[data-station="s2"] {
+    background: #ffdb7a;
+  }
+  #cooking .cook-camera {
+    left: var(--l);
+    bottom: calc(var(--b) + 64px);
+    max-width: none;
+    right: var(--r);
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 4px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #cooking .cook-camera > * {
+    pointer-events: auto;
+  }
+  #cooking .cook-camera button {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 5px !important;
+  }
+  #cooking #cook-overlay {
+    max-width: 29vw;
+    font-size: 13px;
+  }
+  #cooking.service .cook-camera {
+    bottom: calc(var(--b) + 110px);
+  }
+  #cooking #cook-held {
+    display: none;
+  }
+  #cooking.service #cook-held {
+    display: flex;
+    left: var(--l);
+    right: var(--r);
+    translate: none;
+    bottom: calc(var(--b) + 63px);
+    max-width: none;
+    justify-content: space-between;
+    padding: 6px 9px;
+    min-height: 40px;
+    gap: 4px;
+    font-size: 12px;
+    overflow: auto;
+  }
+  #cook-held span {
+    flex: none;
+  }
+  #cooking #cook-toast {
+    bottom: calc(var(--b) + 110px);
+    max-width: 92vw;
+    width: max-content;
+    padding: 6px 10px;
+    font-size: 12px;
+    z-index: 3;
+  }
+  #cooking.service #cook-toast {
+    bottom: calc(var(--b) + 158px);
+  }
+  #cooking aside {
+    z-index: 8;
+    top: calc(var(--t) + 56px);
+    bottom: calc(var(--b) + 64px);
+    left: auto;
+    right: var(--r);
+    width: min(390px, 100vw - var(--l) - var(--r));
+    padding: 0 15px 18px;
+    overscroll-behavior: contain;
+    font-size: 14px;
+  }
+  #cooking.service aside,
+  #cooking[data-panel="Results"] aside {
+    top: var(--t);
+    bottom: var(--b);
+  }
+  #cooking .panel-heading {
+    position: sticky;
+    top: 0;
+    background: #fff1d0;
+    padding: 10px 0;
+    margin: 0;
+    z-index: 2;
+  }
+  #cooking .panel-heading h2 {
+    font-size: 26px;
+  }
+  #cooking aside button {
+    min-height: 42px;
+    min-width: 42px;
+  }
+  #cooking.placing aside,
+  #cooking.placing nav,
+  #cooking.placing header {
+    display: none;
+  }
+  #cooking.placing .place-tools {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    left: var(--l);
+    right: var(--r);
+    bottom: var(--b);
+    gap: 8px;
+  }
+  .place-tools button {
+    min-height: 44px;
+  }
+  #cooking .place-tools [data-action="placeNow"] {
+    background: #ffce48;
+  }
+  #cooking:not(.placing):has(aside:not([hidden])) #cook-toast {
+    bottom: calc(var(--b) + 67px);
+    z-index: 10;
+  }
+  #cooking.service:has(aside:not([hidden])) #cook-toast {
+    display: none;
+  }
+  #hud .top {
+    padding-top: var(--t);
+  }
+  #hud .bottom {
+    bottom: var(--b);
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #home.tycoon-home .tagline {
+    display: none;
+  }
+  #home.tycoon-home .logo {
+    max-height: 18dvh;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1000px) {
+  #home.tycoon-home {
+    width: min(51vw, 425px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    gap: 7px;
+    padding: 4px;
+  }
+  #home.tycoon-home .logo {
+    grid-column: 1/-1;
+    width: 40dvh;
+    max-height: 28dvh;
+    margin-bottom: 4px;
+  }
+  #home.tycoon-home .tagline {
+    display: none;
+  }
+  #home.tycoon-home .btn {
+    width: 100%;
+    min-width: 0;
+    font-size: 17px;
+    min-height: 42px;
+    padding: 4px;
+  }
+  .busa-credit {
+    grid-column: 1/-1;
+    padding: 4px 12px;
+    font-size: 11px;
+  }
+  .busa-credit b {
+    display: inline;
+    margin-right: 8px;
+    font-size: 15px;
+  }
+  #cooking aside {
+    top: var(--t);
+    width: min(355px, 52vw);
+  }
+  #cooking .cook-top {
+    right: calc(var(--r) + 42px);
+  }
+  #cooking #cook-tickets,
+  #cooking.service #cook-tickets {
+    width: 20vw;
+    flex-direction: column;
+    overflow: auto;
+    bottom: calc(var(--b) + 60px);
+    max-height: none;
+  }
+  #cooking #cook-tickets .cook-ticket {
+    width: 100%;
+    min-width: 0;
+  }
+  #cooking.service .quick,
+  #cooking nav {
+    padding: 3px 4px 5px;
+  }
+  #cooking.service #cook-held {
+    bottom: calc(var(--b) + 56px);
+    left: auto;
+    max-width: 21vw;
+    display: grid;
+    white-space: normal;
+    font-size: 11px;
+  }
+  #cooking .cook-camera,
+  #cooking.service .cook-camera {
+    left: auto;
+    bottom: auto;
+    top: calc(var(--t) + 54px);
+    width: 22vw;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  #cooking.service #cook-overlay {
+    display: none;
+  }
+  #cooking #cook-toast,
+  #cooking.service #cook-toast {
+    bottom: calc(var(--b) + 56px);
+    max-width: 49vw;
+    font-size: 11px;
+  }
+  #cooking:not(.service):has(aside:not([hidden])) .cook-top {
+    visibility: hidden;
+  }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  #hud .top {
+    top: var(--t);
+    padding-top: 0;
+    left: var(--l);
+    right: var(--r);
+    font-size: 11px;
+  }
+  #hud .pill {
+    padding: 5px;
+    gap: 4px;
+  }
+  #hud .pill:first-child {
+    font-size: 0;
+  }
+  #hud .pill:first-child b {
+    font-size: 16px;
+    padding: 5px;
+  }
+  #hud #tickets {
+    top: calc(var(--t) + 49px);
+    left: var(--l);
+    right: var(--r);
+    overflow: auto;
+    pointer-events: auto;
+    flex-wrap: nowrap;
+    font-size: 11px;
+    padding: 3px 0 7px;
+  }
+  #hud .ticket {
+    flex: none;
+    min-height: 44px;
+  }
+  #hud #hint {
+    bottom: calc(var(--b) + 50px);
+    white-space: normal;
+    width: max-content;
+    max-width: 88vw;
+    text-align: center;
+  }
+  #hud .bottom {
+    max-width: 94vw;
+    overflow: auto;
+  }
+  #hud .station {
+    font-size: 11px;
+    min-height: 24px;
+  }
+  #cooking.service .cook-top > div:first-child {
+    min-width: 57px;
+  }
+  #cooking.service #cook-actions {
+    max-width: calc(100% - 111px);
+  }
+  #cooking #cook-actions button.stock-alert {
+    max-width: 115px;
+    white-space: normal;
+    line-height: 1.05;
+  }
+  #cooking.service #cook-actions [data-action="focus"] {
+    order: 4;
+  }
+  #cooking.service #cook-actions [data-action="crew"] {
+    order: 3;
+  }
+  #cooking.service #cook-actions [data-action="controls"] {
+    order: 2;
+  }
+  #cooking.service #cook-actions [data-action="restock"] {
+    order: 1;
+  }
+}

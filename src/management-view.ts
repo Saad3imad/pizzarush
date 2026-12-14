@@ -99,6 +99,7 @@ export class ManagementView {
     );
     this.root.visible = false;
     window.addEventListener("resize", () => this.resize());
+    window.visualViewport?.addEventListener("resize", () => this.resize());
   }
   enter(b: Business) {
     this.b = b;
@@ -267,12 +268,16 @@ export class ManagementView {
     this.resize();
     this.dirty = true;
   }
+  private viewportWidth = 0;
+  private viewportHeight = 0;
   resize() {
     if (!this.active) return;
     this.v.r.setPixelRatio(
       this.v.ratio * (this.reduced ? 0.7 : this.v.quality === 2 ? 1.12 : 1),
     );
     this.v.r.shadowMap.enabled = this.v.quality > 0;
+    this.viewportWidth = innerWidth;
+    this.viewportHeight = innerHeight;
     this.v.r.setSize(innerWidth, innerHeight);
     this.frameCamera();
   }
@@ -287,7 +292,7 @@ export class ManagementView {
         Math.max(
           c.depth * 1.16 + 6.9,
           c.width * 0.46 + c.depth * 0.83 + 4.8,
-          (c.width + 6) / aspect,
+          (c.width + (aspect < 0.9 && !this.menu ? 2.7 : 6)) / aspect,
         ) / this.currentZoom;
     this.camera.left = (-height * aspect) / 2;
     this.camera.right = -this.camera.left;
@@ -381,6 +386,11 @@ export class ManagementView {
     clear(this.ghost);
   }
   render(dt: number) {
+    if (
+      innerWidth !== this.viewportWidth ||
+      innerHeight !== this.viewportHeight
+    )
+      this.resize();
     // One-way reduction per visit. Simulation and player settings remain unchanged.
     if (!this.reduced && dt > 0 && this.v.quality > 0) {
       this.frames++;
