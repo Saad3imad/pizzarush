@@ -1,6 +1,6 @@
 // Vite inserts the digest of the complete game and icon set on each build.
 const prefix = "pizza-rush:" + self.registration.scope + ":";
-const current = prefix + "66ae166feda41bf5";
+const current = prefix + "5760ff652aaf0864";
 const base = self.registration.scope;
 const assets = [
   "index.html",
