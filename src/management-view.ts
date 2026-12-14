@@ -1,3 +1,6 @@
+import { gameHeight } from "./pwa";
+import { animateShop, furnished, detailing } from "./cooking/charm";
+import { chef } from "./art";
 import { Scenery } from "./cooking/scenery";
 import { equipmentModel } from "./cooking/equipment-info";
 import { City } from "./cooking/city";
@@ -41,6 +44,20 @@ export class ManagementView {
   }
   private scenery = new Scenery();
   touching = false;
+  petUntil = 0;
+  arrival = 0;
+  follow = true;
+  angle = 0;
+  happy = false;
+  private life?: ReturnType<typeof animateShop>;
+  private frameTime = 0;
+  private sampleCount = 0;
+  private scale = 1;
+  rotate() {
+    this.angle = (this.angle + 1) % 4;
+    this.frameCamera();
+  }
+
   projectionVersion = 0;
   menu = false;
   opened = false;
@@ -58,6 +75,9 @@ export class ManagementView {
     this.frameCamera();
   }
   recenter() {
+    this.follow = true;
+    this.angle = 0;
+    this.arrival = 0;
     this.panX = this.panZ = 0;
     this.wide = false;
     this.zoom = 1;
@@ -120,6 +140,7 @@ export class ManagementView {
     this.root.visible = true;
     this.v.light.visible = false;
     if (this.menu) {
+      if (this.mobile.matches) this.panX = 2.7;
       this.currentZoom = 0.83;
       this.offset = 1;
     }
@@ -185,6 +206,7 @@ export class ManagementView {
       g.rotation.y = (-s.rotation * Math.PI) / 180;
       g.scale.x = d.w;
       equipmentModel(g, d);
+      detailing(g, s, c);
       this.fixtureGroups.set(s.id, g);
       box(
         this.proxies,
@@ -198,7 +220,9 @@ export class ManagementView {
         0,
       );
     }
+    furnished(this.base, c);
     batch(this.base);
+    this.life = animateShop(this.street, c);
     this.city = new City(this.v, this.base, this.street, c);
     batch(this.proxies);
     if (this.proxies.children.length)
@@ -213,7 +237,15 @@ export class ManagementView {
       }
     batch(this.grid);
     for (const w of this.b.workers) {
-      const actor = this.v.model.scene.clone(true);
+      let actor = this.v.model.scene.clone(true);
+      if (w.id === "player" && c.brand) {
+        actor = new T.Group();
+        const rig = chef(actor, c.brand);
+        rig.body.name = "Body";
+        rig.hand.name = "Tray";
+        rig.feet.forEach((o, i) => (o.name = "Foot" + i));
+        rig.arms.forEach((o, i) => (o.name = "Arm" + i));
+      }
       if (this.v.quality === 0)
         actor.traverse((o) => {
           if (o instanceof T.Mesh) {
@@ -287,20 +319,20 @@ export class ManagementView {
   resize() {
     if (!this.active) return;
     const resolution = this.mobile.matches
-      ? this.v.mobileResolution
+      ? this.v.mobileResolution * this.scale
       : this.v.ratio * (this.reduced ? 0.7 : this.v.quality === 2 ? 1.12 : 1);
     if (this.v.r.getPixelRatio() !== resolution)
       this.v.r.setPixelRatio(resolution);
     this.scenery.invalidate();
     this.v.r.shadowMap.enabled = this.v.quality > 0;
     this.viewportWidth = innerWidth;
-    this.viewportHeight = innerHeight;
-    this.v.r.setSize(innerWidth, innerHeight);
+    this.viewportHeight = gameHeight;
+    this.v.r.setSize(innerWidth, gameHeight);
     this.frameCamera();
   }
   floorPoint(x: number, y: number) {
     this.pointer.setFromCamera(
-      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2),
+      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / gameHeight) * 2),
       this.camera,
     );
     return this.pointer.ray.intersectPlane(
@@ -318,7 +350,7 @@ export class ManagementView {
     );
     this.panZ = T.MathUtils.clamp(this.panZ, -5, 5);
     const w = innerWidth,
-      h = innerHeight,
+      h = gameHeight,
       aspect = w / h,
       c = this.b.config,
       height =
@@ -345,7 +377,7 @@ export class ManagementView {
           5.7 - this.tilt * 4,
           16 + this.tilt * 7 - this.offset * 5,
           11 - this.tilt * 6 + this.offset * 3,
-        ),
+        ).applyAxisAngle(new T.Vector3(0, 1, 0), (this.angle * Math.PI) / 2),
       );
     this.camera.lookAt(target);
     this.camera.updateProjectionMatrix();
@@ -356,19 +388,19 @@ export class ManagementView {
     let p = new T.Vector3(x, y, z).project(this.camera);
     return {
       x: ((p.x + 1) * innerWidth) / 2,
-      y: ((1 - p.y) * innerHeight) / 2,
+      y: ((1 - p.y) * gameHeight) / 2,
     };
   }
   stationAt(x: number, y: number) {
     this.pointer.setFromCamera(
-      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2),
+      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / gameHeight) * 2),
       this.camera,
     );
     return pickStation(this.pointer.ray, this.b.config.fixtures);
   }
   tile(x: number, y: number) {
     this.pointer.setFromCamera(
-      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2),
+      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / gameHeight) * 2),
       this.camera,
     );
     const p = this.pointer.ray.intersectPlane(
@@ -421,10 +453,7 @@ export class ManagementView {
     clear(this.ghost);
   }
   render(dt: number) {
-    if (
-      innerWidth !== this.viewportWidth ||
-      innerHeight !== this.viewportHeight
-    )
+    if (innerWidth !== this.viewportWidth || gameHeight !== this.viewportHeight)
       this.resize();
     // One-way reduction per visit. Simulation and player settings remain unchanged.
     if (!this.mobile.matches && !this.reduced && dt > 0 && this.v.quality > 0) {
@@ -438,7 +467,64 @@ export class ManagementView {
         this.frames = this.slowSeconds = 0;
       }
     }
+    if (
+      this.mobile.matches &&
+      this.opened &&
+      dt > 0 &&
+      dt < 0.1 &&
+      !this.touching
+    ) {
+      this.frameTime += dt;
+      this.sampleCount++;
+      if (this.frameTime > 4) {
+        const fps = this.sampleCount / this.frameTime;
+        this.frameTime = this.sampleCount = 0;
+        const next = Math.min(
+          1,
+          Math.max(0.72, this.scale + (fps < 39 ? -0.14 : fps > 57 ? 0.07 : 0)),
+        );
+        if (this.scale !== next) {
+          this.scale = next;
+          this.resize();
+        }
+      }
+    }
+    if (this.arrival > 0) {
+      this.arrival = Math.max(0, this.arrival - dt * 0.67);
+      const p = this.arrival * this.arrival * (3 - 2 * this.arrival);
+      this.panX = -3.5 * p;
+      this.panZ = 3 * p;
+      this.currentZoom = this.zoom = 1 - 0.38 * p;
+      this.frameCamera();
+    }
     this.time += dt;
+    this.life?.(
+      this.time,
+      this.opened,
+      this.happy || this.time < this.petUntil,
+    );
+    if (
+      this.mobile.matches &&
+      this.follow &&
+      this.opened &&
+      !this.touching &&
+      this.currentZoom > 1.25
+    ) {
+      const a = this.b.workers[0],
+        p = this.project(a.x, 0.5, a.z);
+      if (
+        p.x < innerWidth * 0.24 ||
+        p.x > innerWidth * 0.76 ||
+        p.y < gameHeight * 0.29 ||
+        p.y > gameHeight * 0.71
+      ) {
+        const ease = 1 - Math.exp(-dt * 5);
+        this.panX += (a.x - (this.b.config.width - 1) * 0.5 - this.panX) * ease;
+        this.panZ +=
+          (a.z - (this.b.config.depth - 1) * 0.5 - 0.93 - this.panZ) * ease;
+        this.frameCamera();
+      }
+    }
     const { b, v } = this;
     const zoom = this.menu
       ? 0.83
@@ -687,7 +773,7 @@ export class ManagementView {
         target.width = v.r.domElement.width;
         target.height = v.r.domElement.height;
         target.style.width = innerWidth + "px";
-        target.style.height = innerHeight + "px";
+        target.style.height = gameHeight + "px";
         target.getContext("2d")!.drawImage(v.r.domElement, 0, 0);
       }
       this.city.update(

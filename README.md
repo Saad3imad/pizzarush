@@ -1,8 +1,16 @@
-# Pizza Rush
+# Dough & Co.
 
-Cook. Earn. Build. Upgrade.
+A portrait-first neighborhood pizzeria game.
 
-Pizza Rush is an active 3D cooking game. You control the chef in Career, Sandbox and the original challenges. Assistants take on limited supporting jobs. There is no unattended restaurant mode or headless experiment button in the game.
+- Use Districts to invest cash and reputation in ten locations. XP raises your chef level. Shop stages unlock equipment every two completed shifts at each location.
+- Visit Studio to name the restaurant, style the chef and select a floor plan. Tap equipment while closed to see upgrades.
+- Club contains staff, recipes, supplies, daily and weekly objectives, survival mode and saves. Tap Biscuit the cat for a surprise.
+- More ways to play contains Sandbox, practice and the original challenges. Credits & Education opens the BUSA315 demonstration.
+- Careers use the local doughCo1 save key. Previous Pizza Rush browser data stays separate. There is no cloud account or synchronization.
+
+## Cooking basics
+
+Dough & Co. is an active 3D cooking game. You control the chef in Career, Sandbox and the original challenges. Assistants take on limited supporting jobs. There is no unattended restaurant mode or headless experiment button in the game.
 
 Open **dist/index.html** in a current desktop browser with WebGL 2. Models, fonts, code and sound synthesis are embedded. Gameplay needs no internet, account or backend. If local HTML is blocked by device policy, run `python -m http.server 4000 --directory dist` and open http://localhost:4000.
 
@@ -80,6 +88,6 @@ Choose Sandbox and expand **BUSA315 layout demo** in the welcome panel before di
 
 Open the hosted game in Safari. Use Share → Add to Home Screen, enable Open as Web App if offered, and tap Add. Launch from the icon once while online. In Settings, wait for “Saved for offline play on this device.” Saves belong to the current browser or installed app. Export a backup in Save before switching devices or clearing site data.
 
-Pinch to zoom and drag to pan. Tap the kitchen directly or swipe through station shortcuts at the bottom. Swipe order tickets to see the rest. To place equipment, select a tile, rotate as needed, and confirm. The game pauses when you switch apps during a cooking shift.
+Pinch to zoom and drag to pan. Tap stations directly to queue up to ten actions. Tap the curved arrow to remove the last waiting action. Camera controls include a quarter turn and recentering. Swipe order tickets to see the rest. To place equipment, select a tile, rotate as needed, and confirm. The game pauses when you switch apps during a cooking shift.
 
 Run `npm ci`, `npm test`, and `npm run build`. Publish **all** files in dist together over HTTPS. The build creates a scoped service worker with a version derived from the app and icons. A local HTML file alone cannot install the PWA. To test touch controls with Chromium, run `npm run preview` and in another terminal run `TEST_URL=http://localhost:4000/ node tests/mobile.mjs`.

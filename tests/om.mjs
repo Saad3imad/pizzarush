@@ -25,11 +25,12 @@ try {
     shot = (name) => p.screenshot({ path: "work/om/" + name + ".png" });
   const home = async () => {
     await p.goto("http://localhost:4000");
-    await p.waitForSelector(".busa-credit");
+    await p.waitForSelector("[data-do=credits]");
   };
   await home();
   await home();
   await shot("newmenu");
+  await p.click("[data-do=credits]");
   await p.click("[data-do=om]");
   await shot("lab");
   await p.click('[data-action=scenario][data-id="0"]');

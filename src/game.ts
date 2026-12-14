@@ -380,7 +380,9 @@ export class Game {
           typeof h !== "string" ||
           p.state !== "raw" ||
           p.parts.filter((x) => x === h).length >=
-            (this.level === 3 && ["Cheese", "Pepperoni"].includes(h) ? 2 : 1)
+            (this.level === 3 && ["Cheese", "Pepperoni", "Sauce"].includes(h)
+              ? 2
+              : 1)
         )
           return this.say("Use another table or the bin");
         if (this.level < 3 && p.parts.length === 2 && h !== "Cheese")

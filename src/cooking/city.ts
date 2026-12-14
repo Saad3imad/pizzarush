@@ -2,6 +2,7 @@ import * as T from "three";
 import { batch, box, group, green, cream } from "../art";
 import { View } from "../view";
 import { Config } from "../sim/world";
+import { accents } from "./charm";
 import { buildBlock, sign } from "./block";
 import { traffic } from "./traffic";
 import { equipment } from "../sim/catalog";
@@ -92,7 +93,14 @@ export class City {
     public c: Config,
   ) {
     const { width: w, depth: d } = c;
-    const b = (this.block = buildBlock(base, w, d, !v.quality));
+    const b = (this.block = buildBlock(
+      base,
+      w,
+      d,
+      !v.quality,
+      c.brand?.name,
+      "#" + accents(c.brand).toString(16).padStart(6, "0"),
+    ));
     this.street = traffic(live, w, d, v.quality, c.settings);
     (b.windows.children[0] as T.Mesh).material = glass;
     (b.bulbs.children[0] as T.Mesh).material = amber;

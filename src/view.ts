@@ -1,3 +1,4 @@
+import { gameHeight } from "./pwa";
 import type { loadChef } from "./rig";
 import * as T from "three";
 import {
@@ -137,13 +138,13 @@ export class View {
     return Math.min(
       devicePixelRatio,
       2.5,
-      Math.sqrt(1800000 / (innerWidth * innerHeight)),
+      Math.sqrt(1800000 / (innerWidth * gameHeight)),
       Math.max(1.25, this.ratio * 2),
     );
   }
   resize() {
     const w = innerWidth,
-      h = innerHeight,
+      h = gameHeight,
       aspect = w / h,
       menu = this.menu,
       mobile = aspect < 1;
@@ -184,7 +185,7 @@ export class View {
   }
   project(x: number, y: number, z: number) {
     let p = new T.Vector3(x, y, z).project(this.camera);
-    return [((p.x + 1) * innerWidth) / 2, ((1 - p.y) * innerHeight) / 2];
+    return [((p.x + 1) * innerWidth) / 2, ((1 - p.y) * gameHeight) / 2];
   }
   render(dt: number) {
     const { menu, g, actor, model: m } = this;
@@ -346,7 +347,7 @@ export class View {
       this.back.width = this.r.domElement.width;
       this.back.height = this.r.domElement.height;
       this.back.style.width = innerWidth + "px";
-      this.back.style.height = innerHeight + "px";
+      this.back.style.height = gameHeight + "px";
       this.decor.visible = true;
       actor.visible = this.dynamic.visible = this.halo.visible = false;
       this.r.render(this.scene, this.camera);

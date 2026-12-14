@@ -53,6 +53,7 @@ export type Assistant = {
 };
 export type CookPizza = Pizza & { playerMade?: boolean; finished?: boolean };
 export type CookTicket = Ticket & {
+  side?: string;
   price: number;
   bundle: number;
   remaining: number;
@@ -195,7 +196,11 @@ export class Chef extends Game {
       return;
     }
     this.path = nav;
-    this.duration = this.session.duration(this, f);
+    this.duration =
+      this.session.duration(this, f) *
+      (this.session.config.brand && this.session.config.brand.clean >= 3
+        ? 1.4
+        : 1);
     this.busy = this.duration;
     this.taskLabel = equipment(f).name;
   }
@@ -306,6 +311,11 @@ export class CookingSession {
   supplyCost = 0;
   prepaid = 0;
   streak = 0;
+  checked = new WeakSet<CookPizza>();
+  best = 0;
+  guests: string[] = [];
+  bonusUntil = 0;
+  sides: Record<string, number> = {};
   eventAt = false;
   moveTime = 0;
   constructor(
@@ -413,8 +423,61 @@ export class CookingSession {
           () => this.random(),
           this.config.settings.customChance ?? 0.35,
         );
+    const brand = this.config.brand;
+    if (brand && !first) {
+      const site = brand.site,
+        day = (this.shift - 1) % 9;
+      const persona = [
+        "Student",
+        "Regular",
+        "Critic",
+        "Tourist",
+        "VIP",
+        "Courier",
+        "Office",
+        "Family",
+      ][c.id % 8];
+      c.name += " · " + persona;
+      if (c.id % 3 === 0) {
+        const special = [
+          "Small",
+          "Large",
+          "Thin crust",
+          "Stuffed crust",
+          "Half & half",
+          "Extra sauce",
+          "Plant style",
+          "Family combo",
+        ][c.id % 8];
+        if (special === "Extra sauce") choice.parts.push("Sauce");
+        if (special === "Stuffed crust") {
+          choice.parts = choice.parts.filter((x) => x !== "Cheese");
+          choice.parts.push("Cheese", "Cheese");
+        }
+        if (special === "Plant style")
+          choice.parts = ["Dough", "Sauce", "Pepper", "Mushroom"].filter((x) =>
+            available.has(x),
+          );
+        if (special === "Half & half")
+          choice.parts.push(
+            ...["Pepperoni", "Mushroom"].filter(
+              (x) => available.has(x) && !choice.parts.includes(x),
+            ),
+          );
+        choice.name =
+          special + (special === "Plant style" ? "" : " · " + choice.name);
+        choice.price += special === "Small" ? -2 : 4;
+      }
+      if (day === 3 || site === 7 || site === 9 || persona === "VIP")
+        choice.price += 6;
+      if (day === 6 || persona === "Student") choice.price -= 2;
+      if (site === 3 || day === 7 || persona === "Family") c.kind = "Family";
+      if (persona === "Office" || persona === "Courier") c.kind = "Commuter";
+    }
     const bundle =
-      !first && (c.kind === "Family" || this.shift >= 4) && this.random() < 0.35
+      !first &&
+      (c.kind === "Family" || this.shift >= 4) &&
+      this.random() < (brand?.site === 3 ? 0.75 : 0.35)
         ? 2
         : 1;
     const patience = first
@@ -426,7 +489,19 @@ export class CookingSession {
           choice.parts.length,
           this.config.settings.difficulty,
         );
+    const sides = this.config.fixtures
+      .map((f) => f.type)
+      .filter((t) => ["drinks", "dessert", "bread", "wings"].includes(t));
+    const side =
+      brand && !first && sides.length && c.id % 2 === 0
+        ? sides[(c.id / 2) % sides.length]
+        : undefined;
+    if (side) {
+      choice.name += " + " + equipment(side).name.split(" ")[0];
+      choice.price += 5;
+    }
     const order = {
+      side,
       id: ++this.received,
       ...choice,
       at: this.time,
@@ -653,6 +728,34 @@ export class CookingSession {
       items = this.slots[f.id],
       h = a.held,
       p = typeof h === "object" ? (h as CookPizza) : undefined;
+    if (["drinks", "dessert", "bread", "wings"].includes(f.type)) {
+      this.sides[f.type] = (this.sides[f.type] || 0) + 1;
+      return a.say(d.name.split(" ")[0] + " ready", "ding");
+    }
+    if (f.type === "washer") {
+      if (this.config.brand) this.config.brand.clean = 0;
+      return a.say("Stations clean", "water");
+    }
+    if (f.type === "check") {
+      if (!p || p.state !== "boxed" || this.checked.has(p))
+        return a.say("Bring a fresh boxed pizza");
+      this.checked.add(p);
+      this.bonusUntil = this.time + 3;
+      return a.say("Tap the gold zone", "ding");
+    }
+    if (this.config.brand && a === this.player) {
+      this.sound(
+        (
+          {
+            prep: "knead",
+            box: "pack",
+            oven: "fire",
+            ingredient: "chop",
+          } as Record<string, string>
+        )[d.kind] || "pop",
+      );
+      if (d.kind === "prep" && h === "Dough") this.bonusUntil = this.time + 3;
+    }
     const alias =
       d.ingredient ||
       (
@@ -771,6 +874,8 @@ export class CookingSession {
         ? this.orders.find((o) => o.id === ticketId)
         : this.orders.find((o) => matches(o.parts, p.parts)) || this.orders[0];
       if (!order) return a.say("No matching customer");
+      if (order.side && !this.sides[order.side])
+        return a.say("Tap " + equipment(order.side).name + " first");
       const correct = matches(order.parts, p.parts);
       const elapsed = this.time - order.at;
       // Use the original scoring and validation, while retaining large-order tickets until complete.
@@ -780,6 +885,10 @@ export class CookingSession {
       a.legacy(slot, order.id);
       this.streak = a.streak;
       if (correct) {
+        if (order.side) this.sides[order.side]--;
+        this.best = Math.max(this.best, this.streak);
+        const guest = this.customers.find((c) => c.id === order.customer);
+        if (guest) this.guests.push(guest.name.split(" · ")[1] || guest.kind);
         order.remaining = remaining - 1;
         if (order.remaining > 0) {
           this.orders.push(order);
@@ -790,7 +899,14 @@ export class CookingSession {
         const tip =
           Math.max(0, Math.round(3 * (1 - elapsed / order.patience))) +
           (a.streak > 1 ? 1 : 0);
-        this.tips += tip;
+        this.tips +=
+          tip +
+          (this.config.brand
+            ? Number(this.config.brand.site === 4) * 2 +
+              (this.streak >= 5 ? 4 : 0) +
+              Number((this.shift - 1) % 9 === 4) * 3
+            : 0);
+        if (this.streak === 5) this.sound("combo");
         a.say("Served! +$" + (order.price + tip), "win");
       }
       return;
@@ -828,6 +944,17 @@ export class CookingSession {
   }
   tick(dt = 1 / 60) {
     if (this.done || this.paused) return;
+    if (this.config.brand?.endless) {
+      if (this.expired >= 3) {
+        this.finish();
+        return;
+      }
+      if (this.time >= this.config.settings.duration - 1) {
+        this.config.settings.duration += 90;
+        this.changeDemand(Math.max(4, this.config.settings.interval - 1));
+      }
+    }
+    if (this.bonusUntil <= this.time) this.bonusUntil = 0;
     this.time = Math.min(this.config.settings.duration, this.time + dt);
     if (
       this.time >= this.nextArrival &&
@@ -896,6 +1023,12 @@ export class CookingSession {
     ) {
       this.eventAt = true;
 
+      if (this.config.brand) {
+        if ((this.shift - 1) % 9 === 5) this.config.brand.clean = 4;
+        if ((this.shift - 1) % 9 === 2)
+          for (const k in this.stock)
+            this.stock[k] = Math.min(2, this.stock[k]);
+      }
       this.player.say("Dinner rush! More orders incoming", "order");
     }
 

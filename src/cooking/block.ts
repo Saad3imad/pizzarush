@@ -141,7 +141,14 @@ function shop(
     ["#23534a", "#913e31", "#345469"][i % 3],
   );
 }
-export function buildBlock(root: T.Group, w: number, d: number, low: boolean) {
+export function buildBlock(
+  root: T.Group,
+  w: number,
+  d: number,
+  low: boolean,
+  storeName = "Dough & Co.",
+  color = "#b93221",
+) {
   const ground = group(root),
     houses = group(root),
     windows = group(root),
@@ -393,7 +400,7 @@ export function buildBlock(root: T.Group, w: number, d: number, low: boolean) {
     disk(props, green, x, 2.46, -0.31, 0.1, 0.22, 0.3, 12);
     disk(bulbs, cream, x, 2.32, -0.31, 0.24, 0.065, 0.24, 12);
   }
-  sign(labels, "PIZZA RUSH", mid, 2.94, -0.42, 4.34, 0.79, "#b93221");
+  sign(labels, storeName, mid, 2.94, -0.19, 4.34, 0.79, color);
   // Cutaway shell. Keep the door jambs in the close view.
   for (const z of [d + 0.51, d + 2.46])
     slab(props, green, w - 0.46, 1.12, z, 0.15, 2.25, 0.13);
@@ -431,7 +438,7 @@ export function buildBlock(root: T.Group, w: number, d: number, low: boolean) {
       slab(facade, blue, x + i * 0.19, 4.08, 1, 0.07, 0.04, 0.85);
   }
   slab(facade, cream, mid, 3.48, d + 2.45, 5.42, 1.31, 0.21);
-  sign(roof, "PIZZA RUSH", mid, 3.57, d + 2.86, 5.26, 1.21, "#b93221");
+  sign(roof, storeName, mid, 3.57, d + 2.86, 5.26, 1.21, color);
   for (const a of [ground, houses, windows, props, facade, bulbs, skyline])
     batch(a);
   return { ground, houses, windows, props, roof, bulbs, trees, pools, skyline };

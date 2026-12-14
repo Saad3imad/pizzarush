@@ -73,10 +73,19 @@ try {
   await page.tap('[data-action="toggleView"]');
   const [x, y] = await page
     .locator("#cook-s0")
-    .evaluate((e) => [parseFloat(e.style.left), parseFloat(e.style.top) - 12]);
+    .evaluate((e) => [parseFloat(e.style.left), parseFloat(e.style.top)]);
   await page.touchscreen.tap(x, y);
   await step(2600);
   assert.match(await page.locator("#cook-held").textContent(), /Dough/);
+  for (const id of [8, 1, 8, 2, 8]) {
+    const coords = await page
+      .locator("#cook-s" + id)
+      .evaluate((el) => [parseFloat(el.style.left), parseFloat(el.style.top)]);
+    await page.touchscreen.tap(...coords);
+  }
+  assert.equal(await page.locator(".path-rail span").count(), 5);
+  await page.tap('[data-action="undoTap"]');
+  assert.equal(await page.locator(".path-rail span").count(), 4);
   console.log("Pinch anchor, pan, recenter and station touch passed");
 } finally {
   await browser.close();

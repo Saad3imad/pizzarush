@@ -10,14 +10,7 @@ const paths = {
 };
 export const icon = (k: keyof typeof paths) =>
   `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${paths[k]}"/></svg>`;
-export const home = `<section id="home"><svg class="logo" viewBox="0 0 420 278" aria-label="Pizza Rush" role="img">
-<g fill="#ffc33d"><path d="M13 65l-5-24 17 17 7-36 7 37zM379 170l39-4-33 18zm-2 22 32 6-38 6z"/><path d="M385 14q0 22 17 22-17 0-17 21 0-21-17-21 17 0 17-22M29 222q0 20 16 20-16 0-16 21 0-21-16-21 16 0 16-20"/></g>
-<g stroke-linejoin="round" font-family="Barlow Condensed" font-weight="900" font-size="180" text-anchor="middle" letter-spacing="0">
-${["PIZZA", "RUSH"].map((word, i) => [0, 1, 2].map((j) => `<text x="209" y="${126 + i * 138 + [10, 8, 0][j]}" textLength="${i ? 335 : 330}" lengthAdjust="spacingAndGlyphs" stroke="${["#79221b", "#d63221", "none"][j]}" stroke-width="${[25, 18, 0][j]}" fill="${j === 2 ? (i ? "#ffca37" : "#fff5d3") : "#d63221"}">${word}</text>`).join("")).join("")}</g>
-<path fill="#ffcf3d" d="M0 156h54l-1 13zm8 21h44v11zm17 19h24v8z"/></svg>
-<p class="tagline">Same kitchen. Same resources. Better operations.</p>
-<button class="btn primary" data-do="play">${icon("play")}Play</button>
-<button class="btn" data-do="practice">${icon("practice")}Practice</button></section>
+export const home = `<section id="home"></section>
 <div class="tools">${tool("settings")}${tool("fullscreen")}</div>`;
 export function tool(name: "settings" | "pause" | "fullscreen") {
   return `<button class="tool" aria-label="${name}" title="${name}" data-do="${name}">${icon(name)}</button>`;

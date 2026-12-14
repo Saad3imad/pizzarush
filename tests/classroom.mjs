@@ -25,14 +25,17 @@ try {
     shot = (name) => p.screenshot({ path: "work/om/" + name + ".png" });
   const home = async () => {
     await p.goto("http://localhost:4000");
-    await p.waitForSelector(".busa-credit");
+    await p.waitForSelector("[data-do=credits]");
   };
   await home();
   await shot("title");
+  await p.click("[data-do=credits]");
   assert.match(
-    await p.textContent(".busa-credit"),
+    await p.textContent("#overlay"),
     /Sa'ad Younis.*Raed Handal/,
   );
+  await p.click("[data-do=home]");
+  await p.click("[data-do=more]");
   await p.click("[data-do=sandbox]");
   await act("dismiss");
   await p.click("[data-tab=Assistants]");
@@ -75,6 +78,7 @@ try {
   assert.match(await p.textContent("#cook-held"), /Dough/);
   for (const i of [0, 1, 2]) {
     await home();
+    await p.click("[data-do=more]");
     await p.click("[data-do=sandbox]");
     await p.click(".demo summary");
     await p.click('[data-action=trial][data-id="' + i + '"]');

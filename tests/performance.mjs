@@ -7,6 +7,7 @@ const b = await chromium.launch({
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 p.on("pageerror", console.error);
 await p.goto("http://localhost:4000/");
+await p.click("[data-do=more]");
 await p.click("[data-do=play]");
 await p.click('[data-do="3"]');
 await p.waitForFunction(

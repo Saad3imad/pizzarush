@@ -1,12 +1,12 @@
 {
-  "name":"Pizza Rush",
-  "short_name":"Pizza Rush",
+  "name":"Dough & Co.",
+  "short_name":"Dough & Co.",
   "description":"Cook pizzas, run a shift and grow your neighborhood restaurant.",
   "id":"./",
   "start_url":"./",
   "scope":"./",
   "display":"standalone",
-  "orientation":"any",
+  "orientation":"portrait-primary",
   "background_color":"#10372f",
   "theme_color":"#10372f",
   "icons":[

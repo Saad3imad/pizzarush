@@ -39,6 +39,7 @@ const check = async (sel, txt) =>
 await advance(1000);
 await click("settings");
 await click("close");
+await click("more");
 await click("practice");
 await sequence("Dough,Prep A,Sauce,Prep A,Cheese,Prep A,Prep A,Oven 1");
 await advance(13500);
@@ -51,6 +52,7 @@ await advance(10000);
 await check("h1", /Paused/);
 await click("end");
 await click("home");
+await click("more");
 await click("play");
 await click("all");
 for (let i = 1; i <= 3; i++) {

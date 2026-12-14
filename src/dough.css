@@ -1,0 +1,671 @@
+:root {
+  --mint: #a5e5b2;
+  --pine: #10372f;
+  --paper: #fff3d7;
+  --tomato: #dc4128;
+  --h: 100dvh;
+  background: #10372f;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #10372f;
+}
+body > canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw !important;
+  height: 100% !important;
+}
+main:has(.launch) {
+  background: linear-gradient(#042e2840 0%, transparent 46%, #072e28cd 90%);
+}
+#home.launch {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: column;
+  padding: max(8vh, env(safe-area-inset-top)) 16px
+    max(3vh, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.launch button {
+  pointer-events: auto;
+}
+.wordmark {
+  display: grid;
+  justify-items: center;
+  color: var(--paper);
+  transform: rotate(-5deg);
+  filter: drop-shadow(0 5px 0 #6a261c) drop-shadow(0 6px 13px #172b2570);
+}
+.wordmark strong,
+.wordmark em {
+  font:
+    italic 900 clamp(70px, 12vh, 136px)/0.85 Georgia,
+    serif;
+  letter-spacing: -0.085em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.11em #bc3624;
+  text-shadow: 0 0.04em 0 #a6241c;
+}
+.wordmark em {
+  color: #ffcf52;
+  font-size: clamp(53px, 9vh, 96px);
+  margin-left: 30%;
+}
+.wordmark small {
+  font: 900 14px "Barlow Condensed";
+  letter-spacing: 3px;
+  border-radius: 20px;
+  padding: 5px 13px;
+  margin-bottom: 8px;
+  background: var(--pine);
+  color: #fff7dc;
+}
+.start-stack {
+  width: min(84vw, 330px);
+  display: grid;
+  gap: 10px;
+}
+.start-stack button {
+  font: 900 22px "Barlow Condensed";
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  min-height: 46px;
+  background: #fff2ce;
+  color: var(--pine);
+  border: 0;
+  border-radius: 19px;
+  box-shadow: 0 4px #10372f;
+}
+.start-stack .go {
+  color: white;
+  background: linear-gradient(#ff6842, #e33c22);
+  min-height: 59px;
+  box-shadow:
+    0 5px #962f20,
+    inset 0 2px #ffad76;
+  font-size: 26px;
+}
+.start-stack .credit {
+  background: transparent;
+  box-shadow: none;
+  color: #fff4d6;
+  font: 700 12px Inter;
+  text-transform: none;
+}
+#cooking .ledger,
+#cooking .postcard {
+  background: #124338;
+  color: #fff0c9;
+  padding: 15px;
+  border-radius: 18px;
+  margin: 10px 0;
+  line-height: 1.6;
+}
+#cooking .postcard {
+  background: repeating-linear-gradient(
+    100deg,
+    #cf4228 0 20px,
+    #d84b2f 20px 40px
+  );
+}
+#cooking .postcard h2 {
+  color: white;
+  font-size: 32px;
+  margin: 0;
+}
+#cooking .postcard p {
+  margin: 0;
+}
+.ledger progress {
+  display: block;
+  accent-color: #ffc64b;
+  width: 100%;
+  height: 12px;
+  margin: 5px 0;
+}
+#cooking .districts {
+  display: grid;
+  gap: 13px;
+  background: linear-gradient(
+    90deg,
+    transparent 48%,
+    #dbb076 48% 52%,
+    transparent 52%
+  );
+  padding: 8px;
+}
+#cooking .districts article {
+  width: 88%;
+  margin: 0;
+  border-radius: 18px;
+  background: #fffaf0;
+  border: 2px solid var(--local);
+  border-top: 12px dashed var(--local);
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+#cooking .districts article:nth-child(even) {
+  justify-self: end;
+}
+#cooking .districts article strong {
+  color: var(--local);
+}
+#cooking [data-action="club"],
+#cooking[data-panel="Club"] aside [data-tab] {
+  margin: 4px;
+  border-radius: 14px;
+  background: #135246;
+  color: #fff5d7;
+}
+#cooking .finish-bonus:not([hidden]) {
+  display: block;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--b, 18px) + 126px);
+  z-index: 5;
+  color: white;
+  background: linear-gradient(90deg, #123c35 27%, #be7717 27% 73%, #123c35 73%);
+  min-height: 48px;
+  width: 170px;
+  pointer-events: auto;
+}
+.finish-bonus i {
+  position: absolute;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+@keyframes drawUp {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+@keyframes pulseRing {
+  50% {
+    box-shadow:
+      0 0 0 7px #ffcd5066,
+      0 0 16px #ffcb38;
+  }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  html,
+  body,
+  main,
+  #overlay,
+  #cooking {
+    height: var(--h) !important;
+    min-height: 100%;
+    width: 100%;
+    max-height: none;
+  }
+  body > canvas {
+    height: var(--h) !important;
+    min-height: 100%;
+    object-fit: cover;
+  }
+  #cooking .cook-top,
+  #cooking.service .cook-top {
+    background: none;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+    gap: 6px;
+    top: var(--t);
+    pointer-events: none;
+  }
+  #cooking .cook-top > div:first-child,
+  #cooking.service .cook-top > div:first-child {
+    background: #09382ef2;
+    padding: 6px 14px;
+    border-radius: 17px;
+    flex: 0 1 auto;
+    min-width: 94px;
+    box-shadow: 0 2px 6px #37190925;
+  }
+  #cooking #cook-title {
+    font: 700 11px Inter;
+    color: #fff2cd;
+  }
+  #cooking .cook-top small,
+  #cooking.service .cook-top small {
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    line-height: 1;
+    color: #ffce5d;
+    opacity: 1;
+  }
+  #cooking #cook-actions {
+    pointer-events: auto;
+    margin-left: auto;
+  }
+  #cooking #cook-actions button,
+  #cooking.service #cook-actions button {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 15px;
+    font-size: 14px;
+    border: none;
+    box-shadow: 0 3px #10372f;
+    padding: 6px 12px;
+  }
+  #cooking #cook-actions [data-action="play"] {
+    background: var(--tomato);
+    font: 900 20px "Barlow Condensed";
+    min-width: 85px;
+    box-shadow: 0 3px #8f2718;
+  }
+  #cooking.branded nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-radius: 23px;
+    background: #0b392ff7;
+    padding: 6px;
+    gap: 0;
+    box-shadow: 0 5px 16px #20352747;
+    border: 1px solid #fff4;
+  }
+  #cooking.branded nav:empty,
+  #cooking.branded.placing nav,
+  #cooking.service .quick {
+    display: none;
+  }
+  #cooking.branded nav button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+    min-height: 56px;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--paper);
+    box-shadow: none;
+    font: 700 11px Inter;
+    padding: 2px;
+  }
+  #cooking.branded nav svg {
+    width: 23px;
+    height: 23px;
+    color: #ffcf63;
+  }
+  #cooking.branded nav button:active {
+    background: #ffffff22;
+  }
+  #cooking.service #cook-held {
+    bottom: var(--b);
+    border-radius: 18px;
+    min-height: 46px;
+    padding: 10px 14px;
+    max-width: none;
+    left: var(--l);
+    right: var(--r);
+    display: flex;
+    justify-content: space-between;
+  }
+  #cooking.service #cook-toast {
+    bottom: calc(var(--b) + 56px);
+    pointer-events: none;
+    white-space: normal;
+    line-height: 1.4;
+  }
+  #cooking.service .cook-station.guide:not(.queued) {
+    opacity: 1 !important;
+    background: #ffcb3833 !important;
+    outline: 3px solid #ffda52;
+    animation: pulseRing 1.25s infinite;
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    margin-top: -18px;
+    margin-left: 6px;
+  }
+  #cooking #cook-tickets .cook-ticket {
+    border-radius: 15px;
+    border: 1px solid #ffc979;
+    box-shadow: 0 3px 5px #54291b30;
+    max-width: 174px;
+    white-space: normal;
+  }
+  #cooking aside,
+  #cooking.service aside,
+  #cooking[data-panel="Results"] aside {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(var(--h) - var(--t) - 62px);
+    padding: 0 19px calc(var(--b) + 18px);
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -10px 30px #092b2945;
+    background: #fff1d0;
+    animation: drawUp 0.19s ease-out;
+    color: #133c34;
+  }
+  #cooking .panel-heading {
+    padding: 16px 0 8px;
+    border-bottom: 1px solid #decda7;
+    margin-bottom: 10px;
+  }
+  #cooking .panel-heading:before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 44%;
+    width: 12%;
+    height: 4px;
+    border-radius: 5px;
+    background: #d6bd94;
+  }
+  #cooking aside button {
+    min-height: 44px;
+    border-radius: 14px;
+    box-shadow: 0 2px #26443c;
+  }
+  #cooking aside input,
+  #cooking aside select {
+    max-width: 58%;
+    min-height: 40px;
+  }
+  #cooking:has(aside:not([hidden])) nav {
+    visibility: hidden;
+  }
+  #cooking[data-panel="Club"] aside,
+  #cooking[data-panel="Welcome"] aside {
+    line-height: 1.4;
+  }
+  #cooking:not(.placing):has(aside:not([hidden])) #cook-toast {
+    bottom: auto;
+    top: calc(var(--t) + 55px);
+    pointer-events: none;
+  }
+  #cooking .cook-camera.expanded {
+    max-width: calc(100vw - var(--l) - var(--r));
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #home.launch {
+    flex-direction: row;
+    justify-content: space-evenly;
+    padding: var(--t) var(--r) var(--b) var(--l);
+  }
+  .start-stack {
+    width: 40vw;
+    gap: 6px;
+  }
+  .start-stack button {
+    min-height: 40px;
+    font-size: 17px;
+  }
+  #cooking aside,
+  #cooking.service aside,
+  #cooking[data-panel="Results"] aside {
+    left: auto;
+    width: min(460px, 76vw);
+    max-height: calc(var(--h) - var(--t));
+  }
+  #cooking.service #cook-held {
+    left: auto;
+    max-width: 45vw;
+  }
+  #cooking.service #cook-toast {
+    bottom: var(--b);
+    left: 28%;
+    max-width: 46vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+#cooking.branded nav svg,
+#cooking .cook-camera svg {
+  fill: none;
+}
+#cooking .path-rail {
+  display: none;
+}
+#cooking .finish-bonus[hidden] {
+  display: none;
+}
+#cooking .cook-camera button[data-action="spin"] {
+  font-size: 23px;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  #cooking.service .cook-station.guide:not(.queued) {
+    margin: 0;
+  }
+  #cooking.has-path.service:not(:has(aside:not([hidden]))) .path-rail {
+    position: absolute;
+    bottom: calc(var(--b) + 54px);
+    left: var(--l);
+    right: var(--r);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .path-rail span {
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #fff3d5;
+    color: #10372f;
+    min-width: 22px;
+    max-width: 48px;
+    height: 30px;
+    flex: 1;
+    font-size: 10px;
+    overflow: hidden;
+  }
+  .path-rail svg {
+    width: 22px;
+    height: 22px;
+  }
+  .path-rail span:first-child {
+    background: #ffcb4b;
+  }
+  #cooking .path-rail button {
+    pointer-events: auto;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 20px;
+  }
+  #cooking.has-path.service #cook-toast {
+    bottom: calc(var(--b) + 102px);
+  }
+  #cooking.has-path .finish-bonus {
+    bottom: calc(var(--b) + 158px);
+  }
+  #cooking .cook-camera.expanded {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+  }
+  #cooking .cook-camera.expanded select {
+    grid-column: span 2;
+  }
+  #cooking .cook-camera.expanded button[data-action="screen"] {
+    display: none;
+  }
+  #cooking .cook-camera.expanded button {
+    padding: 5px 10px !important;
+  }
+  #cooking[data-panel="Welcome"] aside {
+    animation: drawUp 0.22s ease-out;
+  }
+  #cooking.arrival[data-panel="Welcome"] aside {
+    animation: arrive 1.6s both;
+  }
+  #cooking.arrival:before {
+    content: "Your first morning";
+    position: absolute;
+    top: 26%;
+    width: 100%;
+    text-align: center;
+    font: 900 34px "Barlow Condensed";
+    color: #fff4cf;
+    text-shadow: 0 2px 8px #1a221b;
+    animation: fadeStory 1.45s both;
+    pointer-events: none;
+  }
+}
+@keyframes arrive {
+  0%,
+  65% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeStory {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  72% {
+    opacity: 1;
+  }
+}
+@media (display-mode: standalone) {
+  html,
+  body {
+    background: #10372f;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+  }
+  body > canvas {
+    position: fixed;
+    inset: 0;
+    max-width: none;
+    max-height: none;
+  }
+}
+.city-map {
+  position: relative;
+  width: 100%;
+  height: 245px;
+  overflow: hidden;
+  border-radius: 18px;
+  margin-top: 12px;
+}
+.city-map svg {
+  width: 100%;
+  height: 100%;
+}
+#cooking .city-map button {
+  translate: -50% -50%;
+  position: absolute;
+  background: #374e48;
+  color: #fffcda;
+  border: 3px solid #fff8da;
+  border-radius: 50%;
+  font: 900 19px "Barlow Condensed";
+  padding: 0;
+  min-width: 39px;
+  min-height: 39px;
+}
+#cooking .city-map .owned {
+  background: #15844d;
+}
+#cooking .city-map .here {
+  background: #d9382e;
+  animation: pulseRing 1.6s infinite;
+}
+#cooking aside .districts article {
+  scroll-margin-top: 84px;
+}
+#cooking .panel-heading {
+  z-index: 5;
+}
+#cooking .path-rail svg,
+#cooking .cook-ticket svg {
+  fill: none;
+}
+#cooking .cook-ticket:active {
+  filter: brightness(0.9);
+}
+#cooking .day-card {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  #cooking.branded:not(.service, .placing):has(nav:not(:empty)):has(
+      aside[hidden]
+    )
+    .day-card {
+    display: flex;
+    position: absolute;
+    left: var(--l);
+    right: var(--r);
+    bottom: calc(var(--b) + 79px);
+    background: #0d382fec;
+    border: 1px solid #fcfcfa42;
+    padding: 9px 14px;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    pointer-events: none;
+    border-radius: 15px;
+    color: #ffe8bf;
+    font-size: 11px;
+  }
+  .day-card span {
+    color: white;
+  }
+  #cooking .day-card progress {
+    width: 60px;
+    height: 8px;
+    accent-color: #ffc347;
+  }
+  .day-card strong {
+    color: #ffd770;
+  }
+  #cooking:not(.service):has(.day-card) #cook-toast {
+    bottom: calc(var(--b) + 125px);
+  }
+  #cooking:not(.placing):has(aside:not([hidden])) #cook-toast {
+    bottom: auto;
+    top: calc(var(--t) + 55px);
+  }
+}
+.compare-gear {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: #e7d2ac;
+  border-radius: 17px;
+}
+.compare-gear img {
+  width: 41%;
+}
+#cooking .cook-station.queued {
+  box-shadow: 0 0 0 2px #fff5cc !important;
+}

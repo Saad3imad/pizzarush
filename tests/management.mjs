@@ -8,6 +8,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 await page.goto(process.env.BASE_URL || "http://localhost:3000");
+await page.click("[data-do=more]");
 await page.click("[data-do=sandbox]");
 await page.click("[data-action=dismissPanel]");
 await page.click("[data-tab=Employees]");

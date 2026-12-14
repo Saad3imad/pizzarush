@@ -8,6 +8,7 @@ const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
 p.on("pageerror", (e) => errors.push(String(e)));
 await p.goto("http://localhost:4000");
+await p.click("[data-do=more]");
 await p.click("[data-do=sandbox]");
 await p.click("[data-action=dismiss]");
 await p.click("[data-action=panel][data-tab=Assistants]");

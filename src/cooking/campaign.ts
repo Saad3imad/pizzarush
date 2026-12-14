@@ -1,3 +1,4 @@
+import { reward, tune } from "./district";
 import { Business } from "../sim/engine";
 import { Config, clone, valid, Fixture } from "../sim/world";
 import { catalog, equipment, EquipmentDef, portionCosts } from "../sim/catalog";
@@ -12,6 +13,17 @@ import {
 } from "./session";
 // Gameplay prices are deliberately separate from the retired business simulation's balance.
 export const prices: Record<string, number> = {
+  drinks: 110,
+  dessert: 110,
+  bread: 110,
+  wings: 110,
+  washer: 110,
+  check: 110,
+  roller: 170,
+  slice: 140,
+  delivery: 150,
+  drive: 250,
+  cut: 190,
   prep: 150,
   advanced: 300,
   oven: 350,
@@ -189,6 +201,7 @@ export class Campaign {
     const error = valid(this.config);
     if (error) throw Error(error);
     if (this.bankrupt) throw Error("Bankruptcy • start a new career");
+    if (this.config.brand) tune(this.config, this.shift);
     this.session = new CookingSession(
       this.config,
       this.assistants,
@@ -204,6 +217,8 @@ export class Campaign {
     const s = this.session!;
     const report = s.finish();
     if (!this.results.includes(report)) {
+      if (this.config.brand)
+        reward(this.config.brand, report, s.best, s.guests);
       this.money = report.finalMoney;
       this.prepaid = Math.max(
         0,
@@ -403,7 +418,7 @@ export function cookingSaves(): Record<
   ReturnType<Campaign["snapshot"]>
 > {
   try {
-    return JSON.parse(localStorage.getItem("pizzaCookingV3") || "{}");
+    return JSON.parse(localStorage.getItem("doughCo1") || "{}");
   } catch {
     return {};
   }
@@ -412,5 +427,5 @@ export function persist(c: Campaign, slot = c.name) {
   const all = cookingSaves();
   c.name = slot;
   all[slot] = c.snapshot();
-  localStorage.setItem("pizzaCookingV3", JSON.stringify(all));
+  localStorage.setItem("doughCo1", JSON.stringify(all));
 }

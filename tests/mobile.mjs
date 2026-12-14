@@ -11,7 +11,7 @@ const browser =
         args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
       });
 const ctx = await browser.newContext({
-  viewport: { width: 390, height: 844 },
+  viewport: { width: 393, height: 852 },
   deviceScaleFactor: Number(process.env.DPR || 2),
   isMobile: true,
   hasTouch: true,
@@ -59,6 +59,7 @@ const open = async () => {
 };
 try {
   await open();
+  await page.addStyleTag({ content: ":root{--t:59px;--b:34px}" });
   await shot("menu");
   await page.waitForFunction(
     () => !!navigator.serviceWorker.controller,
@@ -72,6 +73,24 @@ try {
   await shot("welcome");
   await action("dismiss");
   await shot("plan");
+  for (const tab of ["Districts", "Club", "Studio"]) {
+    await tap("nav [data-tab=" + tab + "]");
+    await page.locator("aside:not([hidden])").waitFor();
+    assert.equal(
+      await page.locator("#cooking").getAttribute("data-panel"),
+      tab,
+    );
+    await page.waitForTimeout(280);
+    await shot(tab);
+    if (tab === "Studio") {
+      await page.fill("#studio-name", "Dough & Co.");
+      await page.selectOption("#studio-apron", "1");
+      await tap('[data-op="style"]');
+      await step(300);
+      assert.ok(await page.locator("aside").isHidden());
+    } else await action("dismiss");
+  }
+
   await tap("[data-tab=Shop]");
   await shot("shop");
   await tap("[data-action=buy][data-id=prep]");
@@ -93,6 +112,8 @@ try {
   await step(4000);
   await shot("play");
   await action("toggleView");
+  await action("spin");
+  await step(250);
   await action("zoomIn");
   await step(350);
   await action("center");
@@ -100,10 +121,18 @@ try {
   await step(350);
   await page.setViewportSize({ width: 844, height: 390 });
   await shot("wide");
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.waitForFunction(() => innerWidth === 393, undefined, {
+    polling: 80,
+  });
+  await step(250);
   const station = async (id) => {
-    await tap(".quick [data-station=s" + id + "]");
+    const [x, y] = await page
+      .locator("#cook-s" + id)
+      .evaluate((e) => [parseFloat(e.style.left), parseFloat(e.style.top)]);
+    await page.touchscreen.tap(x, y);
     await step(2500);
+    console.log(id, await page.locator("#cook-held").textContent());
   };
   for (const id of [0, 8, 1, 8, 2, 8, 8, 10]) await station(id);
   await step(3900);
@@ -117,6 +146,7 @@ try {
   await page.waitForSelector("#home");
   await page.setViewportSize({ width: 667, height: 375 });
   await shot("menuwide");
+  await tap("[data-do=credits]");
   await tap("[data-do=om]");
   await shot("lab");
   await action("scenario");

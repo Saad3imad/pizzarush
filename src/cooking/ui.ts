@@ -1,3 +1,7 @@
+import { gameHeight } from "../pwa";
+import { page, operate, enroll } from "./club";
+import { level, events, districts } from "./district";
+import { musicScene } from "../sound";
 import { bindTouchCamera } from "./touch-camera";
 import { trials, trial } from "./classroom";
 import { clock, profiles, defaultCurve } from "./demand";
@@ -28,15 +32,6 @@ const esc = (s: unknown) =>
 const cash = (n: number) => "$" + n.toFixed(2);
 const button = (action: string, label: string, extra = "") =>
   `<button data-action="${action}" ${extra}>${label}</button>`;
-function stationIcon(title: string) {
-  const paths: Record<string, string> = {
-    Prep: "M4 7h20v18H4z M24 13h5v6h-5 M8 12h9 M8 17h5",
-    Oven: "M3 27V15a13 13 0 0 1 26 0v12z M9 27v-9a7 7 0 0 1 14 0v9z M16 3v5",
-    Serve: "M2 24h28 M5 20a11 11 0 0 1 22 0z M16 9V5 M13 5h6",
-    Box: "M3 12l13-6 13 6v10l-13 5-13-5z M3 12l13 6 13-6 M16 18v9",
-  };
-  return `<svg aria-hidden="true" viewBox="0 0 32 32" stroke="#553421" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="#ffc152"><path d="${paths[title] || "M4 8h24v17H4z M4 14h24 M16 14v11"}"/></svg>`;
-}
 export class Interactive {
   thumbnails = new EquipmentThumbnails();
   inspectedType = "oven";
@@ -70,6 +65,27 @@ export class Interactive {
       const x = e.target as HTMLInputElement;
       if (x.id === "lighting") this.visual.view.previewHour = +x.value;
     };
+    let startY = 0;
+    this.root.addEventListener(
+      "touchstart",
+      (e) => {
+        startY = (e.target as Element).closest(".panel-heading")
+          ? e.touches[0].clientY
+          : 0;
+      },
+      { passive: true },
+    );
+    this.root.addEventListener(
+      "touchend",
+      (e) => {
+        if (startY && e.changedTouches[0].clientY - startY > 60)
+          this.panelEl
+            .querySelector<HTMLButtonElement>("[data-action=dismiss]")
+            ?.click();
+        startY = 0;
+      },
+      { passive: true },
+    );
     this.root.id = "cooking";
     this.root.hidden = true;
     document.body.append(this.root);
@@ -152,7 +168,7 @@ export class Interactive {
           dy = e.clientY - drag.y;
         if (dragged || Math.hypot(dx, dy) > 5) {
           dragged = true;
-          const scale = (camera.camera.top * 2) / innerHeight;
+          const scale = (camera.camera.top * 2) / gameHeight;
           camera.panX -= (dx * 0.9 + dy * 0.55) * scale;
           camera.panZ -= (dy - dx * 0.46) * scale;
           camera.frameCamera();
@@ -288,6 +304,7 @@ export class Interactive {
     this.c = continuing
       ? Campaign.restore(cookingSaves()["Career 1"])
       : new Campaign(mode);
+    if (mode === "career" && !this.c.config.brand) enroll(this.c);
     if (this.c.bankrupt) throw Error("Bankrupt");
     if (continuing && this.c.results.at(-1)?.shift === this.c.shift)
       this.c.next();
@@ -301,6 +318,15 @@ export class Interactive {
     this.initialConfig = this.c.snapshot();
     this.shell();
     this.panel(demo ? "OM Lab" : "Welcome");
+    if (
+      !continuing &&
+      mode === "career" &&
+      !matchMedia("(prefers-reduced-motion:reduce)").matches
+    ) {
+      this.visual.view.arrival = 1;
+      this.root.classList.add("arrival");
+      setTimeout(() => this.root.classList.remove("arrival"), 1700);
+    }
   }
   get session() {
     return this.c.session!;
@@ -332,9 +358,13 @@ export class Interactive {
       (s.locks[f.id] && s.locks[f.id] !== "player" ? " · In use" : "");
   }
   shell() {
-    this.root.innerHTML = `<div class="touch-board"></div><header class="cook-top"><div><small>PIZZA RUSH · BASIL STREET</small><strong id="cook-title"></strong></div><div id="cook-status"></div><div id="cook-actions"></div></header><svg id="cook-hover"><polygon></polygon></svg><div id="cook-tickets"></div><div id="cook-labels"></div><div id="cook-workers"></div><div id="cook-customers"></div><div id="cook-target"></div><div id="cook-toast" role="status"></div><div id="cook-count"></div><div id="cook-held"></div><div class="quick" aria-label="Station shortcuts"></div><div class="place-tools">${button("turnPreview", "Rotate")}${button("placeNow", "Confirm")}${button("cancelPlace", "Cancel")}</div><aside hidden></aside><nav></nav><div class="cook-camera">${button("zoomIn", "＋", 'aria-label="Zoom in"')}${button("zoomOut", "−", 'aria-label="Zoom out"')}${button("district", "City")}${button("center", "Center")}${button("screen", "⛶", 'aria-label="Fullscreen"')}<select id="cook-overlay" aria-label="Kitchen overlay"><option>None</option><option>Paths</option><option>Heatmap</option><option>Utilization</option></select>${button("toggleView", '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="4"/></svg>', 'aria-label="Camera controls" aria-expanded="false"')}</div>`;
+    this.root.classList.remove("has-path");
+    this.root.innerHTML = `<div class="touch-board"></div><button hidden class="finish-bonus" data-action="polish">Tap on gold · +$3<i></i></button><header class="cook-top"><div><small>DOUGH &amp; CO.</small><strong id="cook-title"></strong></div><div id="cook-status"></div><div id="cook-actions"></div></header><svg id="cook-hover"><polygon></polygon></svg><div id="cook-tickets"></div><div id="cook-labels"></div><div id="cook-workers"></div><div id="cook-customers"></div><div id="cook-target"></div><div id="cook-toast" role="status"></div><div id="cook-count"></div><div class="day-card"></div><div class="path-rail"></div><div id="cook-held"></div><div class="place-tools">${button("turnPreview", "Rotate")}${button("placeNow", "Confirm")}${button("cancelPlace", "Cancel")}</div><aside hidden></aside><nav></nav><div class="cook-camera">${button("zoomIn", "＋", 'aria-label="Zoom in"')}${button("zoomOut", "−", 'aria-label="Zoom out"')}${button("spin", "↻", 'aria-label="Rotate kitchen"')}${button("district", "City")}${button("center", "Center")}${button("screen", "⛶", 'aria-label="Fullscreen"')}<select id="cook-overlay" aria-label="Kitchen overlay"><option>None</option><option>Paths</option><option>Heatmap</option><option>Utilization</option></select>${button("toggleView", '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="4"/></svg>', 'aria-label="Camera controls" aria-expanded="false"')}</div>`;
     this.labels();
     this.hud();
+    this.root
+      .querySelector("#chef-player")
+      ?.replaceChildren(this.c.config.brand?.chef || "YOU");
   }
   closePanel() {
     this.placement = undefined;
@@ -368,7 +398,10 @@ export class Interactive {
     for (const f of this.c.config.fixtures) {
       const el = document.getElementById("cook-" + f.id);
       if (!el) continue;
-      const pos = view.project(f.x, 0.52, f.z + 0.5);
+      const pos =
+        view.mobile.matches && this.phase === "play"
+          ? view.project(f.x, 1.1, f.z)
+          : view.project(f.x, 0.52, f.z + 0.5);
       el.style.left = pos.x + "px";
       el.style.top = pos.y + "px";
     }
@@ -381,47 +414,6 @@ export class Interactive {
           `<button class="cook-station" data-station="${f.id}" id="cook-${f.id}" aria-label="${esc(equipment(f).name)}"></button>`,
       )
       .join("");
-    this.root.querySelector(".quick")!.innerHTML =
-      this.phase === "play"
-        ? [...this.c.config.fixtures]
-            .sort((a, b) => {
-              const rank = (f: typeof a) =>
-                (
-                  ({
-                    s0: 0,
-                    s8: 1,
-                    s1: 2,
-                    s2: 3,
-                    s10: 4,
-                    s11: 5,
-                    s12: 6,
-                  }) as Record<string, number>
-                )[f.id] ?? 7;
-              return rank(a) - rank(b);
-            })
-            .map((f) => {
-              const d = equipment(f);
-              const title =
-                d.ingredient ||
-                d.name
-                  .replace(/ station| counter/gi, "")
-                  .replace("Preparation", "Prep")
-                  .replace("Packaging", "Box")
-                  .replace("Serving", "Serve")
-                  .replace("Basic oven", "Oven");
-              const same = this.c.config.fixtures.filter(
-                (o) => o.type === f.type,
-              );
-              return button(
-                "quick",
-                (d.ingredient ? symbol(d.ingredient) : stationIcon(title)) +
-                  esc(title) +
-                  (same.length > 1 ? " " + (same.indexOf(f) + 1) : ""),
-                'data-station="' + f.id + '"',
-              );
-            })
-            .join("")
-        : "";
     this.root.querySelector("#cook-workers")!.innerHTML =
       this.phase === "play"
         ? '<span class="cook-actor" id="chef-player" data-id="player">YOU</span>'
@@ -540,10 +532,7 @@ export class Interactive {
     }
     if (tab === "Build" || tab === "Shop")
       html = `<p>${tab === "Build" ? "Select equipment to move, rotate or sell it. R rotates your preview. Escape cancels." : "Choose equipment, place the preview on the floor, then click to buy."}</p><div class="button-row">${button("undo", "Undo")}${button("redo", "Redo")}${button("panel", "Expand kitchen · $" + c.expansionCost, 'data-tab="Expand"')}</div>${catalog
-        .filter(
-          (d) =>
-            !["decor", "commercial", "conveyor", "largeFridge"].includes(d.id),
-        )
+        .filter((d) => d.id !== "decor")
         .sort(
           (a, b) =>
             [
@@ -693,7 +682,24 @@ export class Interactive {
         )
         .replace("Press F to fetch it.", "Tap the stock alert to fetch it.");
     }
+    html = page(c, tab, this.selected, html);
+    if (tab === "Station" && c.config.brand) {
+      const f = c.config.fixtures.find((f) => f.id === this.selected)!;
+      const tier = f.tier || 1;
+      if (tier < districts[c.config.brand.site][6])
+        html =
+          '<div class="compare-gear"><img alt="Current equipment" src="' +
+          this.thumbnails.get(f.type, tier) +
+          '"> → <img alt="Next upgrade" src="' +
+          this.thumbnails.get(f.type, tier + 1) +
+          '"></div>' +
+          html;
+    }
     this.panelEl.innerHTML = `<div class="panel-heading"><h2>${tab === "Results" ? "Shift complete" : tab}</h2>${tab !== "Results" ? button("dismiss", "×", 'aria-label="Close panel"') : ""}</div>${html}`;
+    if (tab === "Studio" && c.config.brand)
+      for (const k of ["name", "chef"] as const)
+        this.panelEl.querySelector<HTMLInputElement>("#studio-" + k)!.value =
+          c.config.brand[k];
     this.panelEl.scrollTop = 0;
     const flowSelect =
       this.panelEl.querySelector<HTMLSelectElement>("#flow-base");
@@ -730,9 +736,14 @@ export class Interactive {
     this.count = 3;
     this.oldState = "";
     this.visual.begin(s);
+    musicScene(s.config.brand?.site || 0, false);
     this.shell();
     sound("tick");
-    this.notice("Click Dough, then a preparation counter to start");
+    this.notice(
+      s.config.brand
+        ? events[(this.c.shift - 1) % events.length] + " · Tap Dough"
+        : "Click Dough, then a preparation counter to start",
+    );
   }
   pause() {
     const s = this.session;
@@ -802,8 +813,25 @@ export class Interactive {
         : clock(this.visual.view.worldHour) +
           (play ? " · OPEN" : " · CLOSED") +
           " · ") + cash(c.money + (play ? s!.income + s!.tips : 0));
-    this.root.querySelector("#cook-title")!.textContent =
-      c.mode === "career"
+    const brand = c.config.brand;
+    this.root.classList.toggle("branded", !!brand);
+    if (brand && !play)
+      html(
+        ".day-card",
+        `<strong>${districts[brand.site][0]}</strong><span>${events[(c.shift - 1) % events.length]}</span><progress max="100" value="${brand.xp % 100}"></progress> ♥ ${brand.rep}`,
+      );
+    if (brand)
+      musicScene(
+        brand.site,
+        !!play && (s!.streak >= 5 || s!.orders.length > 3),
+      );
+    this.root.querySelector("#cook-title")!.textContent = brand
+      ? "Lv " +
+        level(brand) +
+        "  ·  Day " +
+        c.shift +
+        (play && s!.streak > 1 ? "  ×" + s!.streak : "")
+      : c.mode === "career"
         ? "Lv " +
           c.stage +
           " · Shift " +
@@ -845,8 +873,11 @@ export class Interactive {
               : "") +
             button("pause", icon("pause"), 'aria-label="Pause"')
         : this.phase === "plan"
-          ? button("play", "Play shift", 'class="red-button"') +
-            button("home", "Menu")
+          ? button(
+              "play",
+              brand ? "Open" : "Play shift",
+              'class="red-button"',
+            ) + button("home", "Menu")
           : "",
     );
     const nav = this.root.querySelector("nav")!;
@@ -855,22 +886,41 @@ export class Interactive {
       play
         ? ""
         : this.phase === "plan"
-          ? [
-              ...(c.mode === "career"
-                ? ["Growth"]
-                : this.demo
-                  ? ["OM Lab"]
-                  : []),
-              "Build",
-              "Shop",
-              "Assistants",
-              "Recipes",
-              "Supplies",
-              ...(c.mode === "sandbox" ? ["Sandbox", "Layouts"] : []),
-              "Save",
-            ]
-              .map((n) => button("panel", n, `data-tab="${n}"`))
-              .join("")
+          ? brand && this.visual.view.mobile.matches
+            ? ["Districts", "Build", "Shop", "Studio", "Club"]
+                .map((n, j) =>
+                  button(
+                    "panel",
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="' +
+                      [
+                        "M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17",
+                        "M3 20l10-10 3 3-10 10zM8 6l5-4 9 9-4 4z",
+                        "M3 10v11h18V10M2 10l3-7h14l3 7q-2 5-5 1-3 4-5 0-3 4-5 0-3 4-5-1zM9 21v-6h6v6",
+                        "M6 15a6 6 0 1 1 2-11q4-5 8 0a6 6 0 1 1 2 11v6H6zM6 17h12",
+                        "M2 5h20v15H2zM7 9h10M7 13h4m2 3h5",
+                      ][j] +
+                      '"/></svg>' +
+                      n,
+                    'data-tab="' + n + '"',
+                  ),
+                )
+                .join("")
+            : [
+                ...(c.mode === "career"
+                  ? ["Growth"]
+                  : this.demo
+                    ? ["OM Lab"]
+                    : []),
+                "Build",
+                "Shop",
+                "Assistants",
+                "Recipes",
+                "Supplies",
+                ...(c.mode === "sandbox" ? ["Sandbox", "Layouts"] : []),
+                "Save",
+              ]
+                .map((n) => button("panel", n, `data-tab="${n}"`))
+                .join("")
           : "",
     );
     const tickets = this.root.querySelector("#cook-tickets")!;
@@ -947,6 +997,10 @@ export class Interactive {
     } else
       this.root.querySelector("#cook-held")!.textContent =
         "Arrange your kitchen, then press Play shift";
+    if (this.phase === "play" && this.session.bonusUntil) {
+      const bar = this.root.querySelector<HTMLElement>(".finish-bonus i")!;
+      bar.style.left = 50 + 46 * Math.sin(this.session.time * 4) + "%";
+    }
     this.positionLabels();
     const cfg = play ? s!.config : c.config;
     for (const f of cfg.fixtures) {
@@ -1016,6 +1070,73 @@ export class Interactive {
           s!.slots[f.id].some((p) => p.state === "ready"),
       );
     }
+    if (play && brand) {
+      const orderRail = this.root.querySelector<HTMLElement>(".path-rail")!;
+      const steps = s!.player.queue;
+      const keys = steps.map((q) => q.s.name).join(",");
+      if (orderRail.dataset.path !== keys) {
+        orderRail.dataset.path = keys;
+        orderRail.innerHTML =
+          steps
+            .map((q, i) => {
+              if (q.s.name === "__walk") return "<span>Walk</span>";
+              const d = equipment(s!.fixture(q.s.name));
+              const text =
+                (
+                  {
+                    prep: "Prep",
+                    oven: "Oven",
+                    box: "Box",
+                    serve: "Serve",
+                    bin: "Bin",
+                  } as Record<string, string>
+                )[d.kind] || d.name.split(" ")[0];
+              return (
+                "<span>" +
+                (d.ingredient ? symbol(d.ingredient) : esc(text)) +
+                "</span>"
+              );
+            })
+            .join("") +
+          (steps.length > 1
+            ? button("undoTap", "↶", 'aria-label="Remove last step"')
+            : "");
+      }
+      this.root.classList.toggle("has-path", !!steps.length);
+      const bonus =
+        this.root.querySelector<HTMLButtonElement>(".finish-bonus")!;
+      bonus.hidden = s!.bonusUntil <= s!.time || s!.paused;
+      const queue = s!.player.queue;
+      const pizza = Object.entries(s!.slots).find(([, v]) => v.length);
+      const held = s!.player.held;
+      let target = "s0";
+      if (typeof held === "string") target = pizza?.[0] || "s8";
+      else if (held)
+        target =
+          held.state === "raw" ? "s10" : held.state === "ready" ? "s11" : "s12";
+      else if (pizza) {
+        const [id, [p]] = pizza;
+        target =
+          p.state === "raw"
+            ? !p.parts.includes("Sauce")
+              ? "s1"
+              : !p.parts.includes("Cheese")
+                ? "s2"
+                : id
+            : id;
+      }
+      const next =
+        brand.xp === 0 && s!.income === 0 && !queue.length && this.count <= 0
+          ? target
+          : "";
+      this.root.querySelectorAll(".guide").forEach((el) => {
+        if (el.id !== "cook-" + next) el.classList.remove("guide");
+      });
+      if (next) document.getElementById("cook-" + next)?.classList.add("guide");
+      if (brand.endless)
+        this.root.querySelector(".timer")!.textContent =
+          "♥ " + (3 - s!.expired);
+    }
     const count = this.root.querySelector<HTMLElement>("#cook-count")!;
     count.hidden = this.count <= 0;
     count.textContent = "" + Math.ceil(this.count);
@@ -1057,6 +1178,21 @@ export class Interactive {
           this.visual.view.recenter();
           return;
         }
+        const b = this.c.config.brand,
+          view = this.visual.view;
+        if (b && !this.placement && !this.tab) {
+          const cat = view.project(1, 0.45, this.c.config.depth + 0.96);
+          if (Math.hypot(cat.x - e.clientX, cat.y - e.clientY) < 21) {
+            view.petUntil = view.time + 2;
+            sound("purr");
+            if (!b.awards.includes("Cat person")) {
+              b.awards.push("Cat person");
+              b.stars++;
+              this.notice("Biscuit likes you! ★ +1");
+            } else this.notice("Biscuit purrs");
+            return;
+          }
+        }
         const p = this.visual.view.tile(e.clientX, e.clientY);
         if (this.placement) {
           const g = this.placement;
@@ -1081,6 +1217,7 @@ export class Interactive {
         ) {
           const s = this.session,
             station = this.visual.view.stationAt(e.clientX, e.clientY);
+          if (station && "vibrate" in navigator) navigator.vibrate(8);
           if (station) {
             s.select(station.id);
             this.hud();
@@ -1097,6 +1234,54 @@ export class Interactive {
       }
       sound("pop");
       switch (k) {
+        case "undoTap":
+          if (this.session.player.queue.length > 1) {
+            this.session.player.queue.pop();
+            this.hud();
+          }
+          return;
+        case "pin": {
+          const card = this.root.querySelector<HTMLElement>("#district-" + id)!;
+          this.panelEl.scrollTo({
+            top: card.offsetTop - 85,
+            behavior: "smooth",
+          });
+          card.animate([{ background: "#ffd366" }, { background: "#fffaf0" }], {
+            duration: 1200,
+          });
+          return;
+        }
+        case "club": {
+          this.c = operate(
+            this.c,
+            a!.dataset.op!,
+            Number(id),
+            this.selected,
+            this.panelEl,
+          );
+          this.visual.enter(this.c);
+          this.visual.view.recenter();
+          this.visual.view.snap();
+          this.closePanel();
+          this.shell();
+          this.autosave();
+          this.notice("Saved · " + this.c.config.brand!.name);
+          return;
+        }
+        case "spin":
+          this.visual.view.rotate();
+          return;
+        case "polish": {
+          const s = this.session;
+          if (s.paused || !s.bonusUntil) return;
+          if (Math.abs(Math.sin(s.time * 4)) < 0.46) {
+            s.tips += 3;
+            s.player.say("Perfect finish! +$3", "win");
+          } else s.player.say("Almost!", "pop");
+          s.bonusUntil = 0;
+          this.hud();
+          return;
+        }
         case "turnPreview":
           if (this.placement) {
             this.placement.rotation = (this.placement.rotation + 90) % 360;
@@ -1133,7 +1318,11 @@ export class Interactive {
             this.panel("Results");
             return;
           }
-          if (this.tab === "Welcome") this.visual.view.snap();
+          if (this.tab === "Welcome") {
+            this.visual.view.recenter();
+            this.root.classList.remove("arrival");
+            this.visual.view.snap();
+          }
           this.closePanel();
           return;
         case "play":
@@ -1427,13 +1616,13 @@ export class Interactive {
           return;
         case "exportSave":
           this.download(
-            "Pizza-Rush-cooking-save.json",
+            "Dough-Co-cooking-save.json",
             JSON.stringify(this.c.snapshot(), null, 2),
           );
           return;
         case "exportLayouts":
           this.download(
-            "Pizza-Rush-played-layouts.json",
+            "Dough-Co-played-layouts.json",
             JSON.stringify(
               {
                 source: "Actual player-controlled gameplay",
@@ -1458,7 +1647,7 @@ export class Interactive {
           const quote = (v: unknown) =>
             '"' + String(v ?? "").replaceAll('"', '""') + '"';
           this.download(
-            "Pizza-Rush-played-layouts.csv",
+            "Dough-Co-played-layouts.csv",
             all.length
               ? [
                   Object.keys(all[0]).join(","),
@@ -1532,8 +1721,7 @@ export class Interactive {
         if (
           !x.checkValidity() ||
           !Number.isFinite(n) ||
-          n < +x.min ||
-          n > +x.max
+          (x instanceof HTMLInputElement && (n < +x.min || n > +x.max))
         )
           throw Error("Value outside allowed range");
         (this.c.config.settings as unknown as Record<string, number>)[
@@ -1568,6 +1756,7 @@ export class Interactive {
     }
   }
   complete() {
+    musicScene(0, false);
     this.visual.view.opened = false;
     const report = this.c.close();
     if (this.demo)

@@ -1,3 +1,4 @@
+import { detailing } from "./charm";
 import * as T from "three";
 import { equipment, EquipmentDef } from "../sim/catalog";
 import {
@@ -12,7 +13,35 @@ import {
   clear,
 } from "../art";
 export function equipmentModel(g: T.Object3D, d: EquipmentDef) {
-  if (d.kind === "storage") {
+  if (
+    ["drinks", "dessert", "bread", "wings", "washer", "check"].includes(d.id)
+  ) {
+    const n = [
+      "drinks",
+      "dessert",
+      "bread",
+      "wings",
+      "washer",
+      "check",
+    ].indexOf(d.id);
+    const tone = [0x268ca7, 0xe57796, 0xc2742f, 0x903329, 0x78b9ae, 0x339065][
+      n
+    ];
+    box(g, tone, 0, 0.5, 0, 0.94, 1, 0.94);
+    box(g, cream, 0, 1, 0, 0.97, 0.08, 0.97);
+    box(g, tone, 0, 1.22, -0.3, 0.8, 0.4, 0.25);
+    for (let i = 0; i <= n % 3; i++)
+      ball(
+        g,
+        [0xafeaff, 0xffafe0, 0xf9c15b, 0xd54e16, 0xe9ffff, 0xfaff81][n],
+        i * 0.22 - 0.2,
+        1.16,
+        0.13,
+        0.13,
+        0.16,
+        0.13,
+      );
+  } else if (d.kind === "storage") {
     box(g, green, 0, 1, 0, 0.93, 2, 0.93);
     box(g, cream, -0.3, 1, 0.5, 0.08, 0.55, 0.08);
     if (d.id === "rack") {
@@ -27,6 +56,22 @@ export function equipmentModel(g: T.Object3D, d: EquipmentDef) {
 }
 export function equipmentInfo(type: string) {
   const d = equipment(type);
+  if (["drinks", "dessert", "bread", "wings", "washer", "check"].includes(type))
+    return {
+      summary:
+        type === "washer"
+          ? "Restores cleaning speed during service."
+          : type === "check"
+            ? "Opens a timed tip challenge."
+            : "Adds side orders to the menu.",
+      steps: [
+        type === "washer"
+          ? "Tap to clean."
+          : type === "check"
+            ? "Tap when the marker meets gold."
+            : "Tap once per side before handing over the boxed pizza.",
+      ],
+    };
   if (type === "doughMachine")
     return {
       summary: "Prepares dough faster, saving collection and counter time.",
@@ -132,8 +177,9 @@ export function equipmentInfo(type: string) {
 export class EquipmentThumbnails {
   renderer?: T.WebGLRenderer;
   cache = new Map<string, string>();
-  get(type: string) {
-    if (this.cache.has(type)) return this.cache.get(type)!;
+  get(type: string, tier = 1) {
+    const key = type + "-" + tier;
+    if (this.cache.has(key)) return this.cache.get(key)!;
     this.renderer ??= new T.WebGLRenderer({
       alpha: true,
       antialias: true,
@@ -153,11 +199,27 @@ export class EquipmentThumbnails {
     scene.add(g);
     const d = equipment(type);
     equipmentModel(g, d);
+    detailing(
+      g,
+      {
+        type,
+        id: "demo",
+        tier,
+        x: 0,
+        z: 0,
+        rotation: 0,
+        occupied: 0,
+        broken: false,
+        busyTime: 0,
+        bases: [],
+      },
+      {},
+    );
     g.scale.x = d.w;
     batch(g);
     r.render(scene, camera);
     const result = r.domElement.toDataURL("image/png");
-    this.cache.set(type, result);
+    this.cache.set(key, result);
     clear(g);
     return result;
   }

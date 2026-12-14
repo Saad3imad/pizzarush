@@ -10,6 +10,7 @@ import {
 } from "./catalog";
 export type Pos = { x: number; z: number };
 export type Fixture = Pos & {
+  tier?: number;
   id: string;
   type: string;
   overrides?: Partial<EquipmentDef>;
@@ -107,6 +108,7 @@ export type Settings = {
   spoilage: boolean;
 };
 export type Config = {
+  brand?: import("../cooking/district").Brand;
   name: string;
   width: number;
   depth: number;

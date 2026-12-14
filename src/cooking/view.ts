@@ -48,6 +48,7 @@ export class CookingView {
   sync(s: CookingSession, dt = 1 / 60, alpha = 1) {
     const b = this.adapter;
     b.time = s.time;
+    this.view.happy = s.streak >= 2;
     b.heat = s.heat;
     for (const [i, a] of s.chefs.entries()) {
       const w = b.workers[i];

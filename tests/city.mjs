@@ -41,8 +41,9 @@ try {
       for (let i = 0; i < 7; i++) await step(120);
     };
     await p.goto("http://localhost:4000");
-    await p.waitForSelector("[data-do=sandbox]");
+    await p.waitForSelector("[data-do=more]");
     if (q === 1) await shot("menu");
+    await p.click("[data-do=more]");
     await p.click("[data-do=sandbox]");
     await click("dismiss");
     await settle();

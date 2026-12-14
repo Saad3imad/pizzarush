@@ -9,7 +9,7 @@ function showStatus(message: string) {
 }
 export function installHelp() {
   if (location.protocol === "file:") return "";
-  return `<div class="install-help"><strong>${standalone() ? "Pizza Rush" : "Install on iPhone"}</strong>
+  return `<div class="install-help"><strong>${standalone() ? "Dough & Co." : "Install on iPhone"}</strong>
  ${standalone() ? "" : "<p>In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add. Open the icon once while online.</p>"}
  <p id="offline-state" role="status">${status}</p></div>`;
 }
@@ -37,3 +37,29 @@ if (
       ),
     );
 }
+
+// On an iPhone launched from the Home Screen the visual and layout viewports
+// can settle in separate frames, especially after a keyboard or rotation.
+export let gameHeight = innerHeight;
+function measureWindow() {
+  const height = Math.max(
+    innerHeight,
+    Math.round(window.visualViewport?.height || 0),
+  );
+  // Home Screen WebKit may exclude the safe area from innerHeight after
+  // resuming. Only compensate on a full-width portrait iPhone, never in a tab.
+  const gap = screen.height - height;
+  const compensate =
+    standalone() &&
+    /iPhone/.test(navigator.userAgent) &&
+    innerWidth === screen.width &&
+    height > innerWidth &&
+    gap > 0 &&
+    gap <= 110;
+  gameHeight = compensate ? screen.height : height;
+  document.documentElement.style.setProperty("--h", gameHeight + "px");
+}
+measureWindow();
+window.addEventListener("pageshow", measureWindow);
+window.addEventListener("resize", measureWindow);
+window.visualViewport?.addEventListener("resize", measureWindow);

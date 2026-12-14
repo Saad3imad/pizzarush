@@ -313,10 +313,11 @@ export function station(a: Obj, n: string) {
     box(a, red, 0, 1.1, 0, 0.94, 0.22, 0.94);
   } else disk(a, 0xc17a3c, 0, 1, 0, 0.463, 0.05);
 }
-export function chef(a: Obj) {
+export function chef(a: Obj, b?: import("./cooking/district").Brand) {
+  const red = [0xd83320, 0x15837b, 0xd6552d, 0x834688, 0xf1aa34][b?.apron || 0];
   const body = group(a),
-    skin = 0xfaa267,
-    hair = 0x41211c;
+    skin = [0xfaa267, 0xc47b40, 0x90502a, 0x633623][b?.skin || 0],
+    hair = [0x41211c, 0x974931, 0xe3ae38, 0xa6a9ae][b?.hair || 0];
   const feet = [-1, 1].map((k) =>
     ball(a, hair, 0.145 * k, 0.096, 0.035, 0.127, 0.112, 0.189),
   );
@@ -335,23 +336,45 @@ export function chef(a: Obj) {
     ball(body, 0xed7448, k * 0.289, 0.981, 0.363, 0.069, 0.037, 0.029);
     ball(body, hair, k * 0.18, 1.198, 0.418, 0.084, 0.023, 0.029).rotation.z =
       k * 0.14;
-    ball(body, hair, k * 0.09, 0.922, 0.471, 0.137, 0.066, 0.057).rotation.z =
-      -k * 0.25;
+    if (b?.beard !== 0)
+      ball(body, hair, k * 0.09, 0.922, 0.471, 0.137, 0.066, 0.057).rotation.z =
+        -k * 0.25;
   }
   ball(body, skin, 0, 0.994, 0.497, 0.086, 0.072, 0.076);
-  disk(body, white, 0, 1.398, 0, 0.47, 0.233, 0.423);
-  for (let j = 0; j < 7; j++)
-    ball(
-      body,
-      white,
-      Math.sin(j * 0.898) * 0.305,
-      1.586,
-      Math.cos(j * 0.898) * 0.305,
-      0.239,
-      0.212 + (j % 2) * 0.05,
-      0.239,
-    );
-  ball(body, white, 0, 1.684, 0, 0.356, 0.218, 0.356);
+  if (b?.beard === 2)
+    for (let i = -2; i <= 2; i++) ball(body, hair, i * 0.11, 0.79, 0.32, 0.136);
+  if (b?.hat === 1) {
+    ball(body, red, 0, 1.4, 0, 0.52, 0.19, 0.51);
+    ball(body, red, 0, 1.43, 0.38, 0.4, 0.06, 0.31);
+  } else if (b?.hat === 2) {
+    disk(body, gold, 0, 1.42, 0, 0.43, 0.24);
+    for (let i = 0; i < 6; i++)
+      disk(
+        body,
+        gold,
+        Math.sin(i * 1.047) * 0.34,
+        1.65,
+        Math.cos(i * 1.047) * 0.34,
+        0.01,
+        0.34,
+        0.14,
+        4,
+      );
+  } else {
+    disk(body, white, 0, 1.398, 0, 0.47, 0.233, 0.423);
+    for (let j = 0; j < 7; j++)
+      ball(
+        body,
+        white,
+        Math.sin(j * 0.898) * 0.305,
+        1.586,
+        Math.cos(j * 0.898) * 0.305,
+        0.239,
+        0.212 + (j % 2) * 0.05,
+        0.239,
+      );
+    ball(body, white, 0, 1.684, 0, 0.356, 0.218, 0.356);
+  }
   batch(body);
   const arms = [-1, 1].map((k) => {
     let b = group(a, k * 0.318, 0.598, 0);

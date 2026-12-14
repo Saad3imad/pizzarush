@@ -1,3 +1,4 @@
+import { gameHeight } from "./pwa";
 import * as T from "three";
 import { pickStation } from "./cooking/picking";
 import { Interactive as Management } from "./cooking/ui";
@@ -8,14 +9,16 @@ import { View, software } from "./view";
 import { Game, levels, Station } from "./game";
 import { home, tool, symbol } from "./ui";
 import { Campaign } from "./cooking/campaign";
-import { prefs, sound, unlock } from "./sound";
+import { prefs, sound, unlock, musicScene } from "./sound";
 import "./style.css";
 import "./mobile.css";
+import "./dough.css";
+import { cookingSaves } from "./cooking/campaign";
 import { installHelp } from "./pwa";
 const root = document.querySelector("main")!;
 if (!document.createElement("canvas").getContext("webgl2"))
   root.innerHTML =
-    '<div id="overlay"><section class="panel"><h2>Pizza Rush needs WebGL 2</h2>Enable hardware acceleration or try a recent browser.</section></div>';
+    '<div id="overlay"><section class="panel"><h2>Dough & Co. needs WebGL 2</h2>Enable hardware acceleration or try a recent browser.</section></div>';
 else boot();
 async function boot() {
   const v = new View(await loadChef());
@@ -68,23 +71,24 @@ async function boot() {
     v.resize();
   }
   function menu() {
+    musicScene(0, false);
     document.body.className = "";
     mode = "home";
     root.innerHTML = home;
     const start = document.getElementById("home")!;
-    start.classList.add("tycoon-home");
-    start.querySelector(".tagline")!.textContent =
-      "Cook. Earn. Build. Upgrade.";
-    start.querySelectorAll("button").forEach((b) => b.remove());
-    start.insertAdjacentHTML(
-      "beforeend",
-      '<button class="btn primary" data-do="career">New Career</button><button class="btn" data-do="continueCareer">Continue Career</button><button class="btn" data-do="sandbox">Sandbox</button><button class="btn" data-do="om">OM Demonstration</button><button class="btn" data-do="play">Original Challenges</button><button class="btn" data-do="practice">Manual Practice</button><div class="busa-credit"><b>Sa&#39;ad Younis</b><span>Instructor · Raed Handal</span></div>',
-    );
+    const saved = cookingSaves()["Career 1"];
+    start.className = "launch";
+    start.innerHTML = `<div class="wordmark"><small>NEIGHBORHOOD PIZZERIA</small><strong>Dough</strong><em>&amp; Co.</em></div>
+    <div class="start-stack">${saved ? '<button class="go" data-do="continueCareer">Continue · Day ' + Number(saved.shift) + "</button>" : ""}
+    <button class="${saved ? "" : "go"}" data-do="${saved ? "newShop" : "career"}">${saved ? "New career" : "Start cooking"} <span>›</span></button>
+    <button data-do="more">More ways to play</button><button class="credit" data-do="credits">Credits &amp; Education</button></div>`;
     const city = manager.visual;
     city.view.menu = true;
     city.view.recenter();
     city.view.build = false;
-    city.enter(new Campaign());
+    const preview = new Campaign();
+    if (saved?.config.brand) preview.config.brand = saved.config.brand;
+    city.enter(preview);
     city.render(0);
   }
   function choose() {
@@ -105,7 +109,7 @@ async function boot() {
     pausedFrom = mode;
     mode = "settings";
     panel(
-      `<h1>Settings</h1><label>Master<input type="range" data-key="master" value="${prefs.master}"></label><label>Environment<input type="range" data-key="environment" value="${prefs.environment}"></label><label>Sound effects<input type="range" data-key="effects" value="${prefs.effects}"></label><label>Music<input type="range" data-key="music" value="${prefs.music}"></label><label>Graphics<select data-key="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label><label>Render scale<input type="range" data-key="ratio" min=".5" max="2" step=".25" value="${prefs.ratio}"></label>${installHelp()}${button("close", "Done", true)}${location.protocol !== "file:" && document.querySelector("meta[name=kit]") ? '<div class="downloads"><a download href="Pizza-Rush.html">Save offline game</a><a download href="Pizza-Rush.zip">Source &amp; guide</a></div>' : ""}`,
+      `<h1>Settings</h1><label>Master<input type="range" data-key="master" value="${prefs.master}"></label><label>Environment<input type="range" data-key="environment" value="${prefs.environment}"></label><label>Sound effects<input type="range" data-key="effects" value="${prefs.effects}"></label><label>Music<input type="range" data-key="music" value="${prefs.music}"></label><label>Graphics<select data-key="quality"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label><label>Render scale<input type="range" data-key="ratio" min=".5" max="2" step=".25" value="${prefs.ratio}"></label>${installHelp()}${button("close", "Done", true)}${location.protocol !== "file:" && document.querySelector("meta[name=kit]") ? '<div class="downloads"><a download href="Dough-Co.html">Save offline game</a><a download href="Dough-Co.zip">Source &amp; guide</a></div>' : ""}`,
     );
     root.querySelector("select")!.value = "" + prefs.quality;
   }
@@ -205,7 +209,7 @@ async function boot() {
         type: kind === "json" ? "application/json" : "text/csv",
       }),
     );
-    a.download = "Pizza-Rush-simulated." + kind;
+    a.download = "Dough-Co-simulated." + kind;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
@@ -216,6 +220,27 @@ async function boot() {
     if (k) {
       sound("pop");
       switch (k) {
+        case "credits":
+          return panel(
+            "<h1>Credits &amp; Education</h1><p>Sa&#39;ad Younis<br>Instructor · Raed Handal</p><p>BUSA315 · Operations Management</p>" +
+              button("om", "OM Demonstration", true) +
+              link("home", "Back"),
+          );
+        case "more":
+          return panel(
+            "<h1>Play your way</h1>" +
+              button("sandbox", "Sandbox", true) +
+              button("practice", "Manual practice") +
+              button("play", "Original challenges") +
+              button("credits", "Credits & Education") +
+              link("home", "Back"),
+          );
+        case "newShop":
+          return panel(
+            "<h1>Start fresh?</h1><p>Saving a new career will replace this device’s Dough &amp; Co. campaign.</p>" +
+              button("career", "Start fresh", true) +
+              link("home", "Keep my career"),
+          );
         case "om":
         case "career":
         case "sandbox":
@@ -288,7 +313,7 @@ async function boot() {
       stationPicker.setFromCamera(
         new T.Vector2(
           (e.clientX / innerWidth) * 2 - 1,
-          1 - (e.clientY / innerHeight) * 2,
+          1 - (e.clientY / gameHeight) * 2,
         ),
         v.camera,
       );

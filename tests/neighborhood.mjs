@@ -17,6 +17,7 @@ await p.addInitScript(() => {
   };
 });
 await p.goto("http://localhost:4000");
+await p.click("[data-do=more]");
 await p.click("[data-do=sandbox]");
 await p.click("[data-action=dismiss]");
 const height = Math.max(7 * 1.16 + 6.9, 9 * 0.46 + 7 * 0.83 + 4.8, 15 / 1.6),

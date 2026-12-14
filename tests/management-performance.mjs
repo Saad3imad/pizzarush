@@ -7,6 +7,7 @@ const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
 p.on("pageerror", (e) => errors.push(String(e)));
 await p.goto(process.env.BASE_URL || "http://localhost:4000");
+await p.click("[data-do=more]");
 await p.click("[data-do=sandbox]");
 await p.click("[data-action=dismissPanel]");
 await p.click("[data-tab=Build]");

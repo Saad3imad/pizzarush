@@ -49,6 +49,7 @@ export function bindTouchCamera(root: HTMLElement, view: ManagementView) {
     const g = geometry();
     if (!suppress && Math.hypot(g.x - origin.x, g.y - origin.y) < 7) return;
     suppress = true;
+    if(contacts.size===1)view.follow=false;
     view.touching = true;
     view.wide = false;
     view.zoom = view.currentZoom = Math.min(

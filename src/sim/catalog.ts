@@ -56,6 +56,34 @@ const def = (
   automatic,
 });
 export const catalog: EquipmentDef[] = [
+  ...[
+    "Drinks fountain",
+    "Dessert cart",
+    "Garlic bread",
+    "Wings fryer",
+    "Dishwasher",
+    "Quality inspection",
+  ].map((n, i) =>
+    def(
+      ["drinks", "dessert", "bread", "wings", "washer", "check"][i],
+      n,
+      "decor",
+      "Prep A",
+      110,
+      0.45,
+      1,
+      1,
+      1,
+      0,
+      2,
+    ),
+  ),
+  def("roller", "Dough roller", "prep", "Prep A", 170, 1.4),
+  def("slice", "Pizza slicer", "box", "Box", 140, 0.15),
+  def("delivery", "Delivery pickup", "serve", "Serve", 150, 0.18),
+  def("drive", "Drive-through window", "serve", "Serve", 250, 0.12),
+  def("cut", "Ingredient preparation", "prep", "Prep A", 190, 1.3),
+
   def("bin", "Discard bin", "bin", "Bin", 0, 0.2),
   def("finished", "Finished counter", "finished", "Prep A", 100, 0.25, 3),
   def("fastOven", "High-speed oven", "oven", "Oven 1", 550, 3, 1, 1, 1, 8, 2),
