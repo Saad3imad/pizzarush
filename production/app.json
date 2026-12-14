@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Dough & Co.",
+    "slug": "dough-and-co",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.saad3imad.doughco"
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "imageWidth": 166,
+          "image": "./assets/icon.png",
+          "backgroundColor": "#184333"
+        }
+      ]
+    ],
+    "scheme": "doughco"
+  }
+}

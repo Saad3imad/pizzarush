@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Dough &amp; Co." />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="theme-color" content="#184333" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./touch.png" />
+    <title>Dough &amp; Co. • Basil Street</title>
+    <style>
+      html,
+      body,
+      #root {
+        margin: 0;
+        overscroll-behavior: none;
+        overflow: hidden;
+        position: fixed;
+        inset: 0;
+        background: #184333;
+        height: 100dvh;
+        width: 100%;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      input {
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      #root {
+        display: flex;
+        flex-direction: column;
+      }
+      #edges {
+        position: fixed;
+        visibility: hidden;
+        padding: var(--top, env(safe-area-inset-top, 0px))
+          env(safe-area-inset-right, 0px)
+          var(--bottom, env(safe-area-inset-bottom, 0px))
+          env(safe-area-inset-left, 0px);
+      }
+      #offline {
+        position: fixed;
+        bottom: 0;
+        background: #fff;
+        color: #632b1c;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="edges"></div>
+    <div id="root">
+      <strong style="color: white; margin: auto; font: 700 30px Georgia"
+        >Dough &amp; Co.</strong
+      >
+    </div>
+    <div hidden id="offline">Offline setup failed. Reopen online to retry.</div>
+    <script type="module" src="./main.jsx"></script>
+  </body>
+</html>
