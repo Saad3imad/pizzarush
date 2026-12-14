@@ -11,6 +11,7 @@
 #offline-state {
   color: #17654c;
 }
+[data-action="toggleView"],
 .touch-board,
 .quick,
 .place-tools {
@@ -97,7 +98,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     gap: clamp(6px, 1.2dvh, 13px);
     overflow: auto;
     padding: 6px;
@@ -239,6 +240,9 @@
     z-index: 2;
     gap: 5px;
   }
+  #cooking.service #cook-tickets {
+    right: calc(var(--r) + 50px);
+  }
   #cooking #cook-tickets .cook-ticket {
     display: block;
     flex: 0 0 auto;
@@ -325,7 +329,7 @@
     left: var(--l);
     right: var(--r);
     translate: none;
-    bottom: calc(var(--b) + 63px);
+    bottom: calc(var(--b) + 67px);
     max-width: none;
     justify-content: space-between;
     padding: 6px 9px;
@@ -346,7 +350,7 @@
     z-index: 3;
   }
   #cooking.service #cook-toast {
-    bottom: calc(var(--b) + 158px);
+    bottom: calc(var(--b) + 117px);
   }
   #cooking aside {
     z-index: 8;
@@ -480,7 +484,7 @@
     padding: 3px 4px 5px;
   }
   #cooking.service #cook-held {
-    bottom: calc(var(--b) + 56px);
+    bottom: calc(var(--b) + 65px);
     left: auto;
     max-width: 21vw;
     display: grid;
@@ -501,7 +505,7 @@
   }
   #cooking #cook-toast,
   #cooking.service #cook-toast {
-    bottom: calc(var(--b) + 56px);
+    bottom: calc(var(--b) + 65px);
     max-width: 49vw;
     font-size: 11px;
   }
@@ -579,5 +583,140 @@
   }
   #cooking.service #cook-actions [data-action="restock"] {
     order: 1;
+  }
+}
+#chef-player {
+  left: 0;
+  top: 0;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  #cooking.service .quick {
+    gap: 4px;
+    padding: 6px;
+    background: #092e29f7;
+    border-radius: 0 0 18px 18px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+  #cooking.service .quick button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 55px;
+    min-width: max(50px, calc((100% - 24px) / 7));
+    font:
+      700 11px/1.2 Inter,
+      sans-serif;
+    scroll-snap-align: center;
+    border: 0;
+    box-shadow: none;
+    border-radius: 11px;
+    padding: 4px 6px;
+  }
+  #cooking .quick svg {
+    width: 26px;
+    height: 26px;
+    pointer-events: none;
+  }
+  #cooking.service .quick button:active {
+    background: #ff9c51;
+    transform: scale(0.94);
+  }
+  #cooking.service #cook-held {
+    background: #092e29f7;
+    border-radius: 15px 15px 0 0;
+  }
+  #cooking .cook-camera,
+  #cooking.service .cook-camera {
+    left: auto;
+    right: var(--r);
+    top: calc(var(--t) + 60px);
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100% - var(--l) - var(--r));
+    justify-content: flex-end;
+    align-items: center;
+    z-index: 5;
+  }
+  #cooking .cook-camera:not(.expanded) > :not([data-action="toggleView"]) {
+    display: none;
+  }
+  #cooking .cook-camera button[data-action="toggleView"] {
+    display: grid;
+    place-items: center;
+    color: #fff5d7;
+    background: #092e29ed;
+    border: 1px solid #fff6;
+    border-radius: 50%;
+    box-shadow: 0 2px 7px #0003;
+  }
+  #cooking .cook-camera.expanded {
+    background: #092e29fa;
+    padding: 5px;
+    border-radius: 18px;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+  #cooking .cook-camera button,
+  #cooking .cook-camera select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  #cooking .cook-camera.expanded #cook-overlay {
+    display: block;
+    width: 24vw;
+    max-width: 116px;
+  }
+  #cooking .cook-camera.expanded [aria-expanded="true"] {
+    color: #ffcd61;
+  }
+  #cooking:has(aside:not([hidden])) .cook-camera {
+    display: none;
+  }
+  #cooking nav {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  #cooking nav button {
+    scroll-snap-align: start;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #cooking.service #cook-held {
+    border-radius: 12px;
+    bottom: calc(var(--b) + 72px);
+  }
+  #cooking.service .quick {
+    border-radius: 16px;
+  }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  #cooking .cook-camera button svg {
+    pointer-events: none;
+  }
+  #cooking .cook-camera button {
+    touch-action: none;
+  }
+  #home.tycoon-home .btn {
+    border-radius: 15px;
+    box-shadow: 0 3px 0 #0b2a25;
+  }
+  #home.tycoon-home .btn.primary {
+    box-shadow: 0 4px 0 #832e1c;
+  }
+  #home.tycoon-home .btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  #cooking .cook-ticket {
+    scroll-snap-align: start;
+  }
+  #cooking #cook-tickets {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
   }
 }

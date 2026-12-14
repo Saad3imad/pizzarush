@@ -45,14 +45,15 @@ export class CookingView {
     this.view.snap();
   }
   countdown = 0;
-  sync(s: CookingSession) {
+  sync(s: CookingSession, dt = 1 / 60, alpha = 1) {
     const b = this.adapter;
     b.time = s.time;
     b.heat = s.heat;
     for (const [i, a] of s.chefs.entries()) {
       const w = b.workers[i];
-      w.x = a.pos.x;
-      w.z = a.pos.z;
+      const prev = a.previous ?? a.pos;
+      w.x = prev.x + (a.pos.x - prev.x) * alpha;
+      w.z = prev.z + (a.pos.z - prev.z) * alpha;
       w.held = typeof a.held === "string" ? [a.held] : a.held?.parts || [];
       w.activity =
         typeof a.held === "object" && a.held.state === "burned"
@@ -203,7 +204,7 @@ export class CookingView {
       const angle = goal ? Math.atan2(goal.x - c.x, goal.z - c.z) : Math.PI;
       const delta = angle - model.root.rotation.y;
       model.root.rotation.y +=
-        Math.atan2(Math.sin(delta), Math.cos(delta)) * 0.28;
+        Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 19));
       model.root.rotation.z = c.impatient
         ? 0.102 * Math.sin(s.time * 9)
         : 0.016 * Math.sin(s.time * 2 + c.id);
@@ -217,8 +218,8 @@ export class CookingView {
       );
     }
   }
-  render(dt: number, s?: CookingSession) {
-    if (s) this.sync(s);
+  render(dt: number, s?: CookingSession, alpha = 1) {
+    if (s) this.sync(s, s.paused ? 0 : dt, alpha);
     this.view.render(s?.paused ? 0 : dt);
   }
   leave() {

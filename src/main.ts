@@ -22,7 +22,11 @@ async function boot() {
   const stationPicker = new T.Raycaster();
   const manager = new Management(v, menu);
   try {
-    if (software && !localStorage.pizzaPrefs) {
+    if (
+      software &&
+      !manager.visual.view.mobile.matches &&
+      !localStorage.pizzaPrefs
+    ) {
       prefs.quality = 0;
       prefs.ratio = 0.5;
     }
@@ -219,13 +223,16 @@ async function boot() {
           try {
             manager.start(
               k === "om" || k === "sandbox" ? "sandbox" : "career",
-              k === "continueCareer", k==="om",
+              k === "continueCareer",
+              k === "om",
             );
             mode = "management";
             root.innerHTML = "";
           } catch (e) {
             panel(
-              (e instanceof Error && e.message==="Bankrupt"?"<h2>Restaurant closed</h2><p>Two consecutive negative balances ended this career. Choose New Career to try again.</p>":"<h2>No cooking career saved yet</h2><p>Start New Career. Previous challenge records and older business saves are preserved separately.</p>") +
+              (e instanceof Error && e.message === "Bankrupt"
+                ? "<h2>Restaurant closed</h2><p>Two consecutive negative balances ended this career. Choose New Career to try again.</p>"
+                : "<h2>No cooking career saved yet</h2><p>Start New Career. Previous challenge records and older business saves are preserved separately.</p>") +
                 button("home", "Back"),
             );
           }
@@ -313,6 +320,7 @@ async function boot() {
     }
   };
   document.onvisibilitychange = () => {
+    prev = performance.now();
     if (document.hidden && mode === "playing") pause();
   };
   function hint() {

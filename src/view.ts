@@ -131,6 +131,16 @@ export class View {
     }
     this.resize();
   }
+  readonly mobile = matchMedia("(pointer:coarse), (max-width:900px)");
+  get mobileResolution() {
+    // Budget the drawing buffer separately from the CSS size on Retina screens.
+    return Math.min(
+      devicePixelRatio,
+      2.5,
+      Math.sqrt(1800000 / (innerWidth * innerHeight)),
+      Math.max(1.25, this.ratio * 2),
+    );
+  }
   resize() {
     const w = innerWidth,
       h = innerHeight,
@@ -138,7 +148,12 @@ export class View {
       menu = this.menu,
       mobile = aspect < 1;
     this.dirty = true;
-    this.r.setPixelRatio(this.menu ? Math.max(1, this.ratio) : this.ratio);
+    const resolution = this.mobile.matches
+      ? this.mobileResolution
+      : this.menu
+        ? Math.max(1, this.ratio)
+        : this.ratio;
+    if (this.r.getPixelRatio() !== resolution) this.r.setPixelRatio(resolution);
     this.r.setSize(w, h);
     this.r.shadowMap.enabled = this.quality > 0;
     const size = this.quality === 2 ? 2048 : 1024;

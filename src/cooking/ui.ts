@@ -1,3 +1,4 @@
+import { bindTouchCamera } from "./touch-camera";
 import { trials, trial } from "./classroom";
 import { clock, profiles, defaultCurve } from "./demand";
 import { EquipmentThumbnails, equipmentInfo } from "./equipment-info";
@@ -27,6 +28,15 @@ const esc = (s: unknown) =>
 const cash = (n: number) => "$" + n.toFixed(2);
 const button = (action: string, label: string, extra = "") =>
   `<button data-action="${action}" ${extra}>${label}</button>`;
+function stationIcon(title: string) {
+  const paths: Record<string, string> = {
+    Prep: "M4 7h20v18H4z M24 13h5v6h-5 M8 12h9 M8 17h5",
+    Oven: "M3 27V15a13 13 0 0 1 26 0v12z M9 27v-9a7 7 0 0 1 14 0v9z M16 3v5",
+    Serve: "M2 24h28 M5 20a11 11 0 0 1 22 0z M16 9V5 M13 5h6",
+    Box: "M3 12l13-6 13 6v10l-13 5-13-5z M3 12l13 6 13-6 M16 18v9",
+  };
+  return `<svg aria-hidden="true" viewBox="0 0 32 32" stroke="#553421" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="#ffc152"><path d="${paths[title] || "M4 8h24v17H4z M4 14h24 M16 14v11"}"/></svg>`;
+}
 export class Interactive {
   thumbnails = new EquipmentThumbnails();
   inspectedType = "oven";
@@ -75,49 +85,44 @@ export class Interactive {
         Math.min(1.8, camera.zoom * Math.exp(-e.deltaY * 0.001)),
       );
     };
-    const fingers = new Map<number, { x: number; y: number }>();
-    const distance = () => {
-      const [a, b] = Array.from(fingers.values());
-      return Math.hypot(a.x - b.x, a.y - b.y);
-    };
-    let pinch = 0;
+    bindTouchCamera(this.root, camera);
+    // A fast drag can suppress the next synthetic click on touch browsers.
+    this.root.addEventListener(
+      "touchend",
+      (e) => {
+        const button = (e.target as Element).closest<HTMLButtonElement>(
+          ".cook-camera button",
+        );
+        if (!button || !e.cancelable || e.touches.length) return;
+        const t = e.changedTouches[0];
+        e.preventDefault();
+        if (button.contains(document.elementFromPoint(t.clientX, t.clientY)))
+          button.click();
+      },
+      { passive: false },
+    );
     this.root.onpointerdown = (e) => {
-      if (!fingers.size) dragged = false;
+      dragged = false;
+      if (e.pointerType === "touch") return;
       if (
-        (e.target as Element).closest(
+        !(e.target as Element).closest(
           "button,aside,header,nav,.cook-camera,#cook-tickets,.quick,.place-tools,#cook-held",
-        )
+        ) &&
+        !this.placement
       )
-        return;
-      const point = { x: e.clientX, y: e.clientY };
-      if (e.pointerType === "touch") {
-        fingers.set(e.pointerId, point);
-        if (fingers.size >= 2) {
-          dragged = true;
-          drag = undefined;
-          pinch = distance() / camera.zoom;
-          return;
-        }
-      }
-      if (!this.placement || e.pointerType === "touch") drag = point;
+        drag = { x: e.clientX, y: e.clientY };
     };
-    const release = (e: PointerEvent) => {
-      fingers.delete(e.pointerId);
-      drag = undefined;
-      if (fingers.size < 2) pinch = 0;
-    };
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
-    window.addEventListener("blur", () => {
-      fingers.clear();
-      pinch = 0;
-      drag = undefined;
-    });
+    window.addEventListener("pointerup", () => (drag = undefined));
+    window.addEventListener("blur", () => (drag = undefined));
     this.root.onclick = (e) => {
       if (!dragged) this.click(e);
       dragged = false;
     };
     this.root.oncontextmenu = (e) => {
+      if (camera.mobile.matches) {
+        e.preventDefault();
+        return;
+      }
       if (
         !(e.target as Element).closest("aside,header,nav,.cook-camera") &&
         !camera.exterior
@@ -141,14 +146,7 @@ export class Interactive {
     };
     this.root.onchange = (e) => void this.change(e);
     this.root.onpointermove = (e) => {
-      if (fingers.has(e.pointerId)) {
-        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pinch) {
-          camera.wide = false;
-          camera.zoom = Math.max(0.54, Math.min(2.4, distance() / pinch));
-          return;
-        }
-      }
+      if (e.pointerType === "touch") return;
       if (drag && e.buttons) {
         const dx = e.clientX - drag.x,
           dy = e.clientY - drag.y;
@@ -162,7 +160,7 @@ export class Interactive {
           return;
         }
       }
-      if (e.pointerType === "touch") return;
+
       if (!this.placement) {
         const ignored = (e.target as Element).closest(
           "aside,header,nav,.cook-camera",
@@ -334,7 +332,7 @@ export class Interactive {
       (s.locks[f.id] && s.locks[f.id] !== "player" ? " · In use" : "");
   }
   shell() {
-    this.root.innerHTML = `<div class="touch-board"></div><header class="cook-top"><div><small>PIZZA RUSH · BASIL STREET</small><strong id="cook-title"></strong></div><div id="cook-status"></div><div id="cook-actions"></div></header><svg id="cook-hover"><polygon></polygon></svg><div id="cook-tickets"></div><div id="cook-labels"></div><div id="cook-workers"></div><div id="cook-customers"></div><div id="cook-target"></div><div id="cook-toast" role="status"></div><div id="cook-count"></div><div id="cook-held"></div><div class="quick" aria-label="Station shortcuts"></div><div class="place-tools">${button("turnPreview", "Rotate")}${button("placeNow", "Confirm")}${button("cancelPlace", "Cancel")}</div><aside hidden></aside><nav></nav><div class="cook-camera">${button("zoomIn", "＋", 'aria-label="Zoom in"')}${button("zoomOut", "−", 'aria-label="Zoom out"')}${button("district", "City")}${button("center", "Center")}${button("screen", "⛶", 'aria-label="Fullscreen"')}<select id="cook-overlay" aria-label="Kitchen overlay"><option>None</option><option>Paths</option><option>Heatmap</option><option>Utilization</option></select></div>`;
+    this.root.innerHTML = `<div class="touch-board"></div><header class="cook-top"><div><small>PIZZA RUSH · BASIL STREET</small><strong id="cook-title"></strong></div><div id="cook-status"></div><div id="cook-actions"></div></header><svg id="cook-hover"><polygon></polygon></svg><div id="cook-tickets"></div><div id="cook-labels"></div><div id="cook-workers"></div><div id="cook-customers"></div><div id="cook-target"></div><div id="cook-toast" role="status"></div><div id="cook-count"></div><div id="cook-held"></div><div class="quick" aria-label="Station shortcuts"></div><div class="place-tools">${button("turnPreview", "Rotate")}${button("placeNow", "Confirm")}${button("cancelPlace", "Cancel")}</div><aside hidden></aside><nav></nav><div class="cook-camera">${button("zoomIn", "＋", 'aria-label="Zoom in"')}${button("zoomOut", "−", 'aria-label="Zoom out"')}${button("district", "City")}${button("center", "Center")}${button("screen", "⛶", 'aria-label="Fullscreen"')}<select id="cook-overlay" aria-label="Kitchen overlay"><option>None</option><option>Paths</option><option>Heatmap</option><option>Utilization</option></select>${button("toggleView", '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="4"/></svg>', 'aria-label="Camera controls" aria-expanded="false"')}</div>`;
     this.labels();
     this.hud();
   }
@@ -352,9 +350,31 @@ export class Interactive {
       s = s.replace(/click/gi, "Tap");
     this.message = s;
     const el = this.root.querySelector("#cook-toast");
-    if (el) el.textContent = s;
+    if (el && el.textContent !== s) el.textContent = s;
+  }
+  private lastProjection = -1;
+  private positionLabels() {
+    const view = this.visual.view;
+    if (this.phase === "play") {
+      const chef = view.actors.get("player")?.root.position;
+      const tag = this.root.querySelector<HTMLElement>("#chef-player");
+      if (chef && tag) {
+        const pos = view.project(chef.x, 1.65, chef.z);
+        tag.style.transform = "translate3d(" + pos.x + "px," + pos.y + "px,0)";
+      }
+    }
+    if (this.lastProjection === view.projectionVersion) return;
+    this.lastProjection = view.projectionVersion;
+    for (const f of this.c.config.fixtures) {
+      const el = document.getElementById("cook-" + f.id);
+      if (!el) continue;
+      const pos = view.project(f.x, 0.52, f.z + 0.5);
+      el.style.left = pos.x + "px";
+      el.style.top = pos.y + "px";
+    }
   }
   labels() {
+    this.lastProjection = -1;
     this.root.querySelector("#cook-labels")!.innerHTML = this.c.config.fixtures
       .map(
         (f) =>
@@ -394,7 +414,8 @@ export class Interactive {
               );
               return button(
                 "quick",
-                esc(title) +
+                (d.ingredient ? symbol(d.ingredient) : stationIcon(title)) +
+                  esc(title) +
                   (same.length > 1 ? " " + (same.indexOf(f) + 1) : ""),
                 'data-station="' + f.id + '"',
               );
@@ -440,7 +461,7 @@ export class Interactive {
       html = `<p>Extend the kitchen by one column to ${c.config.width + 1} × ${c.config.depth}. The lobby, roof and entrance move with the new wall.</p>${button("expand", "Confirm · $" + c.expansionCost)}`;
     } else this.visual.view.clearPreview();
     if (tab === "Welcome")
-      html = `<p class="intro">Cook. Earn. Build. Upgrade.</p><p>You are the chef. Tap ingredients and stations to walk over and interact.</p><div class="instruction-strip">Dough → Prep → Sauce → Prep → Cheese → Prep</div><p>Tap Prep again to lift your pizza. Bake it, collect it when ready, then Box → Serve.</p><p>Pinch or use the wheel to zoom. Drag to pan. On phones, swipe through station shortcuts below the kitchen.</p>${c.mode === "career" ? number("Shift seconds", "duration", settings.duration, 30, 600) : ""}${button("dismiss", "Let’s cook", 'class="red-button"')}`;
+      html = `<p class="intro">Cook. Earn. Build. Upgrade.</p><p>You are the chef. Tap ingredients and stations to walk over and interact.</p><div class="instruction-strip">Dough → Prep → Sauce → Prep → Cheese → Prep</div><p>Tap Prep again to lift your pizza. Bake it, collect it when ready, then Box → Serve.</p><p>Pinch or scroll to zoom. Drag to pan. On phones, tap the view icon to reset the camera or swipe the bottom row for more stations.</p>${c.mode === "career" ? number("Shift seconds", "duration", settings.duration, 30, 600) : ""}${button("dismiss", "Let’s cook", 'class="red-button"')}`;
     if (tab === "Welcome" && c.mode === "sandbox")
       html +=
         '<details class="demo"><summary>BUSA315 layout demo</summary><p>One chef, cheese only, same demand. Choose a fresh trial and press Play shift.</p>' +
@@ -895,52 +916,43 @@ export class Interactive {
       if (s!.player.time < s!.player.until) this.notice(s!.player.note);
       else this.notice(s!.hint());
       const customerLabels = this.root.querySelector("#cook-customers")!;
-      customerLabels.innerHTML = s!.customers
-        .filter(
-          (c) =>
-            this.count <= 0 &&
-            (c.state === "waiting" ||
-              c.state === "ordering" ||
-              c.stage === "receiving"),
-        )
-        .map((c) => {
-          const p = this.visual.view.project(c.x, 1.5, c.z);
-          const speech =
-            c.stage === "receiving"
-              ? "Thank you!"
-              : c.impatient
-                ? "!"
-                : c.state === "ordering"
-                  ? "Placing an order…"
-                  : c.placedAt !== undefined && s!.time - c.placedAt < 3
-                    ? c.request
-                    : c.state === "entering"
-                      ? "Walking in"
-                      : c.state === "leaving"
-                        ? "Leaving"
-                        : "";
-          return `<div class="customer-label" style="left:${p.x}px;top:${p.y}px"><b>${esc(c.name)}</b>${speech ? `<span>${esc(speech)}</span>` : ""}</div>`;
-        })
-        .join("");
-      for (const a of s!.chefs) {
-        const el = this.root.querySelector<HTMLElement>("#chef-" + a.actorId);
-        if (el) {
-          const p = this.visual.view.project(a.pos.x, 1.65, a.pos.z);
-          el.style.left = p.x + "px";
-          el.style.top = p.y + "px";
-        }
-      }
+      if (!this.visual.view.mobile.matches)
+        customerLabels.innerHTML = s!.customers
+          .filter(
+            (c) =>
+              this.count <= 0 &&
+              (c.state === "waiting" ||
+                c.state === "ordering" ||
+                c.stage === "receiving"),
+          )
+          .map((c) => {
+            const p = this.visual.view.project(c.x, 1.5, c.z);
+            const speech =
+              c.stage === "receiving"
+                ? "Thank you!"
+                : c.impatient
+                  ? "!"
+                  : c.state === "ordering"
+                    ? "Placing an order…"
+                    : c.placedAt !== undefined && s!.time - c.placedAt < 3
+                      ? c.request
+                      : c.state === "entering"
+                        ? "Walking in"
+                        : c.state === "leaving"
+                          ? "Leaving"
+                          : "";
+            return `<div class="customer-label" style="left:${p.x}px;top:${p.y}px"><b>${esc(c.name)}</b>${speech ? `<span>${esc(speech)}</span>` : ""}</div>`;
+          })
+          .join("");
     } else
       this.root.querySelector("#cook-held")!.textContent =
         "Arrange your kitchen, then press Play shift";
+    this.positionLabels();
     const cfg = play ? s!.config : c.config;
     for (const f of cfg.fixtures) {
       const el = this.root.querySelector<HTMLElement>("#cook-" + f.id);
       if (!el) continue;
-      const d = equipment(f),
-        p = this.visual.view.project(f.x, 0.52, f.z + 0.5);
-      el.style.left = p.x + "px";
-      el.style.top = p.y + "px";
+      const d = equipment(f);
       let name = d.name
         .replace(" station", "")
         .replace(" counter", "")
@@ -991,7 +1003,7 @@ export class Interactive {
         "important",
         this.visual.view.build || d.kind === "oven" || !!bin,
       );
-      el.textContent = name;
+      if (el.textContent !== name) el.textContent = name;
       el.classList.toggle("active", play && s!.player.active === f.id);
       el.classList.toggle(
         "queued",
@@ -1260,23 +1272,31 @@ export class Interactive {
           if (document.fullscreenElement) void document.exitFullscreen();
           else void document.documentElement.requestFullscreen?.();
           return;
+        case "toggleView": {
+          const tray = this.root.querySelector(".cook-camera")!;
+          const open = tray.classList.toggle("expanded");
+          tray
+            .querySelector('[data-action="toggleView"]')!
+            .setAttribute("aria-expanded", String(open));
+          return;
+        }
         case "zoomIn":
           this.visual.view.wide = false;
-          this.visual.view.zoom = Math.min(1.8, this.visual.view.zoom + 0.1);
-          this.visual.view.resize();
+          this.visual.view.zoom = Math.min(3, this.visual.view.zoom * 1.22);
+          this.visual.view.frameCamera();
           return;
         case "zoomOut":
           this.visual.view.wide = false;
-          this.visual.view.zoom = Math.max(0.65, this.visual.view.zoom - 0.1);
-          this.visual.view.resize();
+          this.visual.view.zoom = Math.max(0.55, this.visual.view.zoom / 1.22);
+          this.visual.view.frameCamera();
           return;
         case "panLeft":
           this.visual.view.panX -= 0.75;
-          this.visual.view.resize();
+          this.visual.view.frameCamera();
           return;
         case "panRight":
           this.visual.view.panX += 0.75;
-          this.visual.view.resize();
+          this.visual.view.frameCamera();
           return;
         case "equipmentDetails":
           this.inspectedType = id!;
@@ -1610,7 +1630,7 @@ export class Interactive {
         }
       }
       this.visual.countdown = this.count;
-      this.visual.render(Math.min(dt, 0.1), s);
+      this.visual.render(Math.min(dt, 0.1), s, s.paused ? 1 : this.acc * 60);
       if (s.done) {
         this.complete();
         return;
@@ -1629,6 +1649,7 @@ export class Interactive {
       s.updateCustomers(Math.min(dt, 0.1));
       this.visual.render(Math.min(dt, 0.1), s);
     } else this.visual.render(Math.min(dt, 0.1));
+    this.positionLabels();
     this.lastHUD += dt;
     if (this.lastHUD > 0.1) {
       this.lastHUD = 0;

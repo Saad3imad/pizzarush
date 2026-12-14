@@ -153,6 +153,7 @@ export function kitchen(sandbox = false): Config {
   return c;
 }
 export class Chef extends Game {
+  previous?: Point;
   doughReady = false;
   actorId: string;
   assistant?: Assistant;
@@ -212,6 +213,7 @@ export class Chef extends Game {
     return super.make(parts) as CookPizza;
   }
   step(dt: number) {
+    this.previous = { ...this.pos };
     this.time = this.session.time;
     this.orders = this.session.orders;
     this.paused = this.session.paused;

@@ -45,15 +45,26 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(current);
       const cached = await cache.match(new URL(name, base));
       if (name === "index.html" && request.mode === "navigate") {
+        // Let an installed game launch even on a stalled connection.
+        const controller = new AbortController();
+        const timer = cached
+          ? setTimeout(() => controller.abort(), 2500)
+          : undefined;
         try {
-          const response = await fetch(request, { cache: "no-cache" });
+          const response = await fetch(request, {
+            cache: "no-cache",
+            signal: controller.signal,
+          });
           if (
             response.ok &&
             response.headers.get("content-type")?.includes("text/html")
           )
             return response;
           if (!cached) return response;
-        } catch {}
+        } catch {
+        } finally {
+          clearTimeout(timer);
+        }
       }
       return cached || fetch(request);
     })(),

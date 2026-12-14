@@ -1,13 +1,18 @@
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-mkdirSync("work/mobile", { recursive: true });
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
-  args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
-});
+const dir = process.env.BROWSER === "webkit" ? "work/webkit" : "work/mobile";
+mkdirSync(dir, { recursive: true });
+const browser =
+  process.env.BROWSER === "webkit"
+    ? await webkit.launch()
+    : await chromium.launch({
+        executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+        args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+      });
 const ctx = await browser.newContext({
   viewport: { width: 390, height: 844 },
+  deviceScaleFactor: Number(process.env.DPR || 2),
   isMobile: true,
   hasTouch: true,
 });
@@ -17,7 +22,7 @@ page.on("pageerror", (e) => {
   errors.push(e.message);
   console.log(e.message);
 });
-page.setDefaultTimeout(9000);
+page.setDefaultTimeout(25000);
 await page.addInitScript(() => {
   let fn;
   window.requestAnimationFrame = (f) => ((fn = f), 1);
@@ -46,7 +51,7 @@ const shot = async (n) => {
       document.body.scrollWidth,
     ]),
   );
-  await page.screenshot({ path: "work/mobile/" + n + ".png" });
+  await page.screenshot({ scale: "css", path: dir + "/" + n + ".png" });
 };
 const open = async () => {
   await page.goto(process.env.TEST_URL || "http://localhost:4179/pizzarush/");
@@ -87,6 +92,12 @@ try {
   await action("play");
   await step(4000);
   await shot("play");
+  await action("toggleView");
+  await action("zoomIn");
+  await step(350);
+  await action("center");
+  await action("toggleView");
+  await step(350);
   await page.setViewportSize({ width: 844, height: 390 });
   await shot("wide");
   await page.setViewportSize({ width: 390, height: 844 });

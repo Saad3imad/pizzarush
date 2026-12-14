@@ -1,3 +1,4 @@
+import { Scenery } from "./cooking/scenery";
 import { equipmentModel } from "./cooking/equipment-info";
 import { City } from "./cooking/city";
 import { hour } from "./cooking/demand";
@@ -35,6 +36,12 @@ export class ManagementView {
   frames = 0;
   reduced = false;
   focusCrew = false;
+  get mobile() {
+    return this.v.mobile;
+  }
+  private scenery = new Scenery();
+  touching = false;
+  projectionVersion = 0;
   menu = false;
   opened = false;
   wide = false;
@@ -54,6 +61,7 @@ export class ManagementView {
     this.panX = this.panZ = 0;
     this.wide = false;
     this.zoom = 1;
+    if (this.active) this.frameCamera();
   }
   get worldHour() {
     return this.menu
@@ -99,7 +107,11 @@ export class ManagementView {
     );
     this.root.visible = false;
     window.addEventListener("resize", () => this.resize());
-    window.visualViewport?.addEventListener("resize", () => this.resize());
+    this.mobile.addEventListener("change", () => this.resize());
+    v.r.domElement.addEventListener("webglcontextrestored", () => {
+      this.scenery.dispose();
+      this.resize();
+    });
   }
   enter(b: Business) {
     this.b = b;
@@ -114,6 +126,7 @@ export class ManagementView {
     this.rebuild();
   }
   leave() {
+    this.scenery.dispose();
     this.night.hidden = true;
     this.active = false;
     this.root.visible = false;
@@ -145,6 +158,7 @@ export class ManagementView {
     this.v.resize();
   }
   rebuild() {
+    this.scenery.invalidate();
     this.city?.dispose();
     clear(this.street);
     clear(this.base);
@@ -272,17 +286,36 @@ export class ManagementView {
   private viewportHeight = 0;
   resize() {
     if (!this.active) return;
-    this.v.r.setPixelRatio(
-      this.v.ratio * (this.reduced ? 0.7 : this.v.quality === 2 ? 1.12 : 1),
-    );
+    const resolution = this.mobile.matches
+      ? this.v.mobileResolution
+      : this.v.ratio * (this.reduced ? 0.7 : this.v.quality === 2 ? 1.12 : 1);
+    if (this.v.r.getPixelRatio() !== resolution)
+      this.v.r.setPixelRatio(resolution);
+    this.scenery.invalidate();
     this.v.r.shadowMap.enabled = this.v.quality > 0;
     this.viewportWidth = innerWidth;
     this.viewportHeight = innerHeight;
     this.v.r.setSize(innerWidth, innerHeight);
     this.frameCamera();
   }
+  floorPoint(x: number, y: number) {
+    this.pointer.setFromCamera(
+      new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2),
+      this.camera,
+    );
+    return this.pointer.ray.intersectPlane(
+      new T.Plane(new T.Vector3(0, 1, 0), 0),
+      new T.Vector3(),
+    )!;
+  }
   frameCamera() {
-    this.panX = T.MathUtils.clamp(this.panX, -6, 6);
+    this.projectionVersion++;
+
+    this.panX = T.MathUtils.clamp(
+      this.panX,
+      -this.b.config.width * 0.6,
+      this.b.config.width * 0.6,
+    );
     this.panZ = T.MathUtils.clamp(this.panZ, -5, 5);
     const w = innerWidth,
       h = innerHeight,
@@ -290,9 +323,11 @@ export class ManagementView {
       c = this.b.config,
       height =
         Math.max(
-          c.depth * 1.16 + 6.9,
-          c.width * 0.46 + c.depth * 0.83 + 4.8,
-          (c.width + (aspect < 0.9 && !this.menu ? 2.7 : 6)) / aspect,
+          c.depth * 1.16 + (this.mobile.matches && !this.menu ? 5.2 : 6.9),
+          c.width * 0.46 +
+            c.depth * 0.83 +
+            (this.mobile.matches && !this.menu ? 3.6 : 4.8),
+          (c.width + (aspect < 0.9 && !this.menu ? 2.4 : 6)) / aspect,
         ) / this.currentZoom;
     this.camera.left = (-height * aspect) / 2;
     this.camera.right = -this.camera.left;
@@ -392,7 +427,7 @@ export class ManagementView {
     )
       this.resize();
     // One-way reduction per visit. Simulation and player settings remain unchanged.
-    if (!this.reduced && dt > 0 && this.v.quality > 0) {
+    if (!this.mobile.matches && !this.reduced && dt > 0 && this.v.quality > 0) {
       this.frames++;
       this.slowSeconds += dt;
       if (this.slowSeconds >= 6) {
@@ -419,6 +454,7 @@ export class ManagementView {
     const newZoom = ease(this.currentZoom, zoom),
       tilt = ease(this.tilt, +this.build),
       offset = ease(this.offset, +this.menu);
+    const changingAngle = this.tilt !== tilt || this.offset !== offset;
     const moving =
       this.currentZoom !== newZoom ||
       this.tilt !== tilt ||
@@ -442,8 +478,10 @@ export class ManagementView {
         b,
         this.menu,
       )
-    )
+    ) {
+      this.scenery.invalidate();
       this.dirty = true;
+    }
     this.grid.visible = this.build;
     for (const [wi, w] of b.workers.entries()) {
       const a = this.actors.get(w.id);
@@ -452,7 +490,8 @@ export class ManagementView {
       if (wi > 0) a.root.scale.setScalar(b.workers.length >= 3 ? 0.61 : 0.72);
       a.root.position.set(w.x + (wi % 2) * 0.08, 0, w.z + (wi % 3) * 0.05);
       const next = w.task?.path?.[0];
-      if (next) a.root.rotation.y = Math.atan2(next.x - w.x, next.z - w.z);
+      if (next && !this.opened)
+        a.root.rotation.y = Math.atan2(next.x - w.x, next.z - w.z);
       const walking = w.task?.state === "Traveling",
         processing = w.task?.state === "Processing";
       for (let i = 0; i < 2; i++) {
@@ -590,6 +629,23 @@ export class ManagementView {
             ),
           );
         }
+    if (this.mobile.matches && !changingAngle) {
+      this.night.hidden = true;
+      v.back.style.display = "none";
+      this.street.visible = true;
+      this.dynamic.visible = !this.exterior;
+      this.scenery.draw(
+        v.r,
+        v.scene,
+        this.camera,
+        this.worldHour,
+        this.touching || moving,
+        [this.dynamic, this.grid, this.street, this.overlay, this.ghost],
+        this.base,
+        this.proxies,
+      );
+      return;
+    }
     const cached = v.quality === 0 && !moving;
     v.r.shadowMap.enabled = v.quality > 0;
     this.street.visible = true;
